@@ -1,4 +1,8 @@
 {
+  "unicode.category.greek": "Griechisch",
+  "unicode.preview": "Zeichenvorschau",
+  "unicode.previewEmpty": "Zeichen auswählen, um es in verschiedenen Schriften zu sehen.",
+  "unicode.fontFallback": "Bei fehlenden Zeichen kann das System eine Ersatzschrift verwenden.",
   "unicode.category": "Zeichenkategorie",
   "unicode.category.all": "Alle",
   "unicode.category.math": "Mathematik",

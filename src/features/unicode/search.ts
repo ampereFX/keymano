@@ -1,18 +1,19 @@
 import mathRanges from "./math-ranges.json";
+import greekRanges from "./greek-ranges.json";
 import variants from "./script-variants.json";
 
 const superscript = new Map<number, number | null>(variants.superscript as [number, number | null][]);
 const subscript = new Map<number, number | null>(variants.subscript as [number, number | null][]);
 
 export type UnicodeEntry = [number, string, string];
-export type UnicodeCategory = "all" | "math" | "arrows" | "superscript" | "subscript" | "currency" | "punctuation" | "letters" | "numbers" | "symbols";
+export type UnicodeCategory = "all" | "math" | "greek" | "arrows" | "superscript" | "subscript" | "currency" | "punctuation" | "letters" | "numbers" | "symbols";
 
-// Unicode 17 DerivedCoreProperties.txt: Math. Binary search keeps filtering fast.
-function isMath(code: number): boolean {
-  let low = 0, high = mathRanges.length - 1;
+// Unicode 17 property ranges. Binary search keeps filtering fast.
+function inRanges(code: number, ranges: number[][]): boolean {
+  let low = 0, high = ranges.length - 1;
   while (low <= high) {
     const mid = (low + high) >>> 1;
-    const [start, end] = mathRanges[mid];
+    const [start, end] = ranges[mid];
     if (code < start) high = mid - 1;
     else if (code > end) low = mid + 1;
     else return true;
@@ -20,10 +21,13 @@ function isMath(code: number): boolean {
   return false;
 }
 
+const isMath = (code: number) => inRanges(code, mathRanges);
+
 export function inCategory([code, name, category]: UnicodeEntry, filter: UnicodeCategory): boolean {
   switch (filter) {
     case "all": return true;
     case "math": return isMath(code);
+    case "greek": return name.includes("GREEK") || inRanges(code, greekRanges);
     case "arrows": return name.includes("ARROW");
     case "superscript": return superscript.has(code);
     case "subscript": return subscript.has(code);

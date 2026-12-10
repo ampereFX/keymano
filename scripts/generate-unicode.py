@@ -2,7 +2,7 @@
 """Generate the browser index from UnicodeData.txt (Unicode 17.0.0).
 
 Download https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt first.
-Optionally pass DerivedCoreProperties.txt as a second argument to refresh Math ranges.
+Optionally pass DerivedCoreProperties.txt and Scripts.txt as second and third arguments.
 Unicode data is distributed under https://www.unicode.org/license.txt.
 """
 import json
@@ -49,4 +49,31 @@ if len(sys.argv) > 2:
                 bounds = code.split("..")
                 ranges.append([int(bounds[0], 16), int(bounds[-1], 16)])
     with open("src/features/unicode/math-ranges.json", "w", encoding="utf-8") as out:
+        json.dump(ranges, out, separators=(",", ":"))
+
+if len(sys.argv) > 3:
+    ranges = []
+    with open(sys.argv[3], encoding="utf-8") as source:
+        for line in source:
+            record = line.split("#", 1)[0].strip()
+            if not record:
+                continue
+            code, script = map(str.strip, record.split(";")[:2])
+            if script == "Greek":
+                bounds = code.split("..")
+                ranges.append([int(bounds[0], 16), int(bounds[-1], 16)])
+    # Mathematical alphabet variants have Script=Common; inherit their Greek
+    # classification from the Unicode compatibility decomposition.
+    derived = []
+    with open(sys.argv[1], encoding="utf-8") as source:
+        for line in source:
+            fields = line.rstrip("\n").split(";")
+            decomposition = fields[5].split()
+            if len(decomposition) == 2 and decomposition[0] == "<font>":
+                base = int(decomposition[1], 16)
+                if any(start <= base <= end for start, end in ranges):
+                    derived.append(int(fields[0], 16))
+    ranges.extend([[code, code] for code in derived])
+    ranges.sort()
+    with open("src/features/unicode/greek-ranges.json", "w", encoding="utf-8") as out:
         json.dump(ranges, out, separators=(",", ":"))

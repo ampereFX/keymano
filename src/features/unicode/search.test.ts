@@ -8,6 +8,11 @@ describe("Unicode browser filtering", () => {
     expect(inCategory(entry("ϕ", "GREEK PHI SYMBOL", "Ll"), "math")).toBe(true);
     expect(inCategory(entry("A", "LATIN CAPITAL LETTER A", "Lu"), "math")).toBe(false);
   });
+  it("finds Greek script and mathematical Greek variants", () => {
+    expect(inCategory(entry("Δ", "GREEK CAPITAL LETTER DELTA", "Lu"), "greek")).toBe(true);
+    expect(inCategory(entry("𝚫", "MATHEMATICAL BOLD CAPITAL DELTA", "Lu"), "greek")).toBe(true);
+    expect(inCategory(entry("A", "LATIN CAPITAL LETTER A", "Lu"), "greek")).toBe(false);
+  });
   it("groups superscripts and subscripts across blocks and sorts digits", () => {
     const digits = [entry("³", "SUPERSCRIPT THREE", "No"), entry("⁰", "SUPERSCRIPT ZERO", "No"), entry("¹", "SUPERSCRIPT ONE", "No"), entry("²", "SUPERSCRIPT TWO", "No")];
     expect(digits.every((e) => inCategory(e, "superscript"))).toBe(true);

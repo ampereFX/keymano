@@ -1,4 +1,8 @@
 {
+  "unicode.category.greek": "Greek",
+  "unicode.preview": "Character preview",
+  "unicode.previewEmpty": "Select a character to see it in different fonts.",
+  "unicode.fontFallback": "The system may substitute a font for unsupported characters.",
   "unicode.category": "Character category",
   "unicode.category.all": "All",
   "unicode.category.math": "Mathematics",
