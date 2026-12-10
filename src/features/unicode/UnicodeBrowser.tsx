@@ -2,9 +2,11 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import characters from "./characters.json";
 import { useEditor } from "@/store/editor";
+import { compareCategory, inCategory, matchesQuery, type UnicodeCategory, type UnicodeEntry } from "./search";
 
 const STORAGE = "keymano-unicode-favorites";
-const entries = characters as [number, string, string][];
+const entries = characters as UnicodeEntry[];
+const categories: UnicodeCategory[] = ["all", "math", "superscript", "subscript", "arrows", "currency", "punctuation", "letters", "numbers", "symbols"];
 
 export function UnicodeBrowser() {
   const { t } = useTranslation("editor");
@@ -14,6 +16,7 @@ export function UnicodeBrowser() {
   const setKeyOutput = useEditor((s) => s.setKeyOutput);
   const [dragging, setDragging] = React.useState<number | null>(null);
   const [query, setQuery] = React.useState("");
+  const [category, setCategory] = React.useState<UnicodeCategory>("all");
   const [favoritesOnly, setFavoritesOnly] = React.useState(false);
   const [favorites, setFavorites] = React.useState<number[]>(() => {
     try { return JSON.parse(localStorage.getItem(STORAGE) || "[]"); } catch { return []; }
@@ -36,20 +39,19 @@ export function UnicodeBrowser() {
     return () => window.removeEventListener("keydown", close);
   }, [menu]);
   const matches = React.useMemo(() => {
-    const q = query.trim().toUpperCase();
-    const terms = (q === "+" ? "PLUS" : q).split(/\s+/).filter(Boolean);
-    return entries.filter(([code, name, category]) => {
-      if (favoritesOnly && !favorites.includes(code)) return false;
-      if (!terms.length) return true;
-      const haystack = `${name} U+${code.toString(16).toUpperCase()} ${String.fromCodePoint(code)} ${category === "Sm" ? "MATH MATHEMATICAL" : ""}`;
-      return terms.every((term) => haystack.includes(term));
-    });
-  }, [query, favorites, favoritesOnly]);
+    const favoriteSet = new Set(favorites);
+    const result = entries.filter((entry) => (!favoritesOnly || favoriteSet.has(entry[0])) && inCategory(entry, category) && matchesQuery(entry, query));
+    if (category === "superscript" || category === "subscript") result.sort((a, b) => compareCategory(a, b, category));
+    return result;
+  }, [query, category, favorites, favoritesOnly]);
   return <section className="flex min-h-56 flex-1 flex-col rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4" aria-label="Unicode browser">
     <div className="flex flex-wrap items-center gap-2">
       <h3 className="font-display font-semibold">Unicode</h3>
       <input className="km-select min-w-48 flex-1 rounded-lg border border-[var(--border)] p-2 text-sm" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(120); setSelected([]); setAnchor(null); }} placeholder="Search names, characters or U+ code" aria-label="Search Unicode" />
       <button className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm" aria-pressed={favoritesOnly} onClick={() => { setFavoritesOnly(!favoritesOnly); setLimit(120); setSelected([]); setAnchor(null); }}>{favoritesOnly ? "★ Favorites" : "☆ All characters"} ({favorites.length})</button>
+    </div>
+    <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={t("unicode.category")}>
+      {categories.map((item) => <button key={item} type="button" aria-pressed={category === item} onClick={() => { setCategory(item); setLimit(120); setSelected([]); setAnchor(null); }} className={"rounded-full border px-2.5 py-1 text-xs " + (category === item ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--panel)]" : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]")}>{t(`unicode.category.${item}`)}</button>)}
     </div>
     <p className="my-2 text-xs text-[var(--text-muted)]">{matches.length} characters · Drag a character onto a key. Star it to save it for later.</p>
     <div className="flex min-h-0 flex-1 flex-wrap content-start gap-1 overflow-y-auto">
