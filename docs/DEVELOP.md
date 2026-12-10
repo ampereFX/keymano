@@ -80,3 +80,21 @@ For visual changes: `pnpm dev` → exercise pages in the browser → save repres
 ## Docker
 
 Same checks as CI can run in the dev container — see [README](../README.md#run-with-docker).
+
+## Build and launch a standalone macOS app
+
+On macOS, run `./scripts/build-macos.sh --open` from the repository root.
+It checks the toolchain, prepares the WebAssembly target when using rustup,
+installs locked dependencies, builds the native release app, verifies the
+bundle and opens it. No development server is required.
+
+The default output is `target/release/bundle/macos/Keymano.app` (or the
+configured Cargo target directory). Omit `--open` to build without launching.
+Use `--debug` for a faster development build. The local app is not notarized;
+this workflow is intended for running your own build, not distributing a
+signed release.
+
+If dependencies are missing, install them with Homebrew:
+`brew install node pnpm rustup wasm-pack`, then `rustup default stable`
+(with Homebrew's rustup bin directory on PATH). Xcode Command Line Tools
+are also required.
