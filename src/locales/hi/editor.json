@@ -1,4 +1,13 @@
 {
+  "unicode.addFavorites": "Add to favorites ({{count}})",
+  "unicode.removeFavorites": "Remove from favorites ({{count}})",
+  "ctx.selectDead": "Select dead key state…",
+  "keyeditor.newState": "New state",
+  "keyeditor.existingState": "Existing state",
+  "deadkeys.rename": "Rename",
+  "deadkeys.renameLabel": "New state name",
+  "deadkeys.renameSave": "Save",
+  "deadkeys.renameFailed": "Could not rename state",
   "live.label": "भौतिक कीबोर्ड",
   "live.hint": "दबाई गई कुंजियों को हाइलाइट करें और मॉडिफ़ायर का अनुसरण करें; त्वरित प्रविष्टि में रुका रहता है।",
   "modifier.shift": "Shift",

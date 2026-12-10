@@ -230,7 +230,7 @@ export function EditorPage() {
   const closeEdit = React.useCallback(() => {
     setEditing(null);
     const store = useEditor.getState();
-    if (store.interactionMode === "createDeadKey") store.setMode("idle");
+    if (store.interactionMode === "createDeadKey" || store.interactionMode === "selectDeadKey") store.setMode("idle");
   }, []);
   const closeContext = React.useCallback(() => setCtxMenu(null), []);
   React.useEffect(() => {

@@ -40,6 +40,7 @@ interface WasmSession {
   swap_keys(id: number, kbIndex: number, type: number, mask: number, dead: string, a: number, b: number): string;
   unlink_key(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number): string;
   relink_key(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number): string;
+  rename_dead_state(id: number, kbIndex: number, old: string, next: string): void;
   set_terminator(id: number, kbIndex: number, state: string, output: string): void;
   remove_unused_states(id: number, kbIndex: number): number;
   remove_unused_actions(id: number, kbIndex: number): number;
@@ -137,6 +138,9 @@ export class WasmBackend {
   }
   async relinkKey(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number): Promise<KeyboardSnapshot> {
     return JSON.parse((await this.s()).relink_key(id, kbIndex, type, mask, dead, code));
+  }
+  async renameDeadState(id: number, kbIndex: number, old: string, next: string): Promise<void> {
+    (await this.s()).rename_dead_state(id, kbIndex, old, next);
   }
   async setTerminator(id: number, kbIndex: number, state: string, output: string): Promise<void> {
     (await this.s()).set_terminator(id, kbIndex, state, output);

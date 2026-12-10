@@ -37,6 +37,7 @@ export type InteractionMode =
   | "idle"
   | "editKey"
   | "createDeadKey"
+  | "selectDeadKey"
   | "unlinkKey"
   | "relinkKey"
   | "swapKeys"

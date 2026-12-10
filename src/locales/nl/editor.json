@@ -1,4 +1,13 @@
 {
+  "unicode.addFavorites": "Add to favorites ({{count}})",
+  "unicode.removeFavorites": "Remove from favorites ({{count}})",
+  "ctx.selectDead": "Select dead key state…",
+  "keyeditor.newState": "New state",
+  "keyeditor.existingState": "Existing state",
+  "deadkeys.rename": "Rename",
+  "deadkeys.renameLabel": "New state name",
+  "deadkeys.renameSave": "Save",
+  "deadkeys.renameFailed": "Could not rename state",
   "live.label": "Fysiek toetsenbord",
   "live.hint": "Markeer ingedrukte toetsen en volg modificatietoetsen; gepauzeerd bij snelle invoer.",
   "modifier.shift": "Shift",

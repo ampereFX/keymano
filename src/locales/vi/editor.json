@@ -1,4 +1,13 @@
 {
+  "unicode.addFavorites": "Add to favorites ({{count}})",
+  "unicode.removeFavorites": "Remove from favorites ({{count}})",
+  "ctx.selectDead": "Select dead key state…",
+  "keyeditor.newState": "New state",
+  "keyeditor.existingState": "Existing state",
+  "deadkeys.rename": "Rename",
+  "deadkeys.renameLabel": "New state name",
+  "deadkeys.renameSave": "Save",
+  "deadkeys.renameFailed": "Could not rename state",
   "live.label": "Bàn phím vật lý",
   "live.hint": "Làm nổi bật phím đang nhấn và theo dõi phím bổ trợ; tạm dừng khi nhập nhanh.",
   "modifier.shift": "Shift",

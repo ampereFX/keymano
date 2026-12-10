@@ -1,4 +1,13 @@
 {
+  "unicode.addFavorites": "Add to favorites ({{count}})",
+  "unicode.removeFavorites": "Remove from favorites ({{count}})",
+  "ctx.selectDead": "Select dead key state…",
+  "keyeditor.newState": "New state",
+  "keyeditor.existingState": "Existing state",
+  "deadkeys.rename": "Rename",
+  "deadkeys.renameLabel": "New state name",
+  "deadkeys.renameSave": "Save",
+  "deadkeys.renameFailed": "Could not rename state",
   "live.label": "Clavier physique",
   "live.hint": "Afficher les touches enfoncées et suivre les modificateurs ; en pause dans la saisie rapide.",
   "modifier.shift": "Maj",

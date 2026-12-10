@@ -375,6 +375,11 @@ export const ipc = {
     return getWeb().modifierMapView(id, kbIndex, typeCode);
   },
 
+  async renameDeadState(id: number, kbIndex: number, old: string, next: string): Promise<void> {
+    if (isTauri) return invoke("rename_dead_state", { id, kbIndex, old, new: next });
+    return getWeb().renameDeadState(id, kbIndex, old, next);
+  },
+
   async setTerminator(id: number, kbIndex: number, layoutState: string, output: string): Promise<void> {
     if (isTauri) return invoke("set_terminator", { id, kbIndex, layoutState, output });
     return getWeb().setTerminator(id, kbIndex, layoutState, output);

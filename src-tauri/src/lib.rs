@@ -182,6 +182,7 @@ pub fn run() {
             commands::actions_view,
             commands::modifier_map_view,
             commands::set_terminator,
+            commands::rename_dead_state,
             commands::remove_unused_states,
             commands::remove_unused_actions,
             commands::add_special_keys,

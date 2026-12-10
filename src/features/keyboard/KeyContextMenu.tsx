@@ -33,6 +33,7 @@ export function KeyContextMenu({
   const view = useEditor((s) => s.snapshot)?.keys.find((k) => k.code === code);
   const setDeadState = useEditor((s) => s.setDeadState);
   const deadState = useEditor((s) => s.deadState);
+  const hasStates = (useEditor((s) => s.snapshot)?.dead_states ?? []).some((state) => state !== "none");
   const canRelink = view != null && !view.inherited;
 
   React.useEffect(() => {
@@ -49,6 +50,7 @@ export function KeyContextMenu({
     [selectedCodes.length > 1 ? `${t("ctx.clear")} (${selectedCodes.length})` : t("ctx.clear"), () => { void (async () => { for (const key of selectedCodes.length ? selectedCodes : [code]) if (!await clearKey(key)) break; })(); }],
     [t("ctx.unlink"), () => void unlinkKey(code)],
     [deadState === "none" ? t("ctx.relink") : t("ctx.restoreState"), () => void relinkKey(code), !canRelink],
+    [t("ctx.selectDead"), () => { selectKey(code); setMode("selectDeadKey"); onEdit(code); }, !hasStates],
     [t("ctx.makeDead"), () => { selectKey(code); setMode("createDeadKey"); onEdit(code); }],
   ];
 

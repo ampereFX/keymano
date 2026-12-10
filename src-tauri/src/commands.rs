@@ -340,6 +340,23 @@ pub fn modifier_map_view(
 }
 
 #[tauri::command]
+pub fn rename_dead_state(
+    state: State<Session>,
+    id: u32,
+    kb_index: usize,
+    old: String,
+    new: String,
+) -> CmdResult<()> {
+    map_err(
+        state
+            .0
+            .lock()
+            .unwrap()
+            .rename_dead_state(id, kb_index, &old, &new),
+    )
+}
+
+#[tauri::command]
 pub fn set_terminator(
     state: State<Session>,
     id: u32,

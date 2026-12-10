@@ -253,6 +253,18 @@ impl Session {
 
     // ---- dead-key / action editing ----
 
+    pub fn rename_dead_state(
+        &mut self,
+        id: u32,
+        kb_index: usize,
+        old: &str,
+        new: &str,
+    ) -> Result<(), JsValue> {
+        self.0
+            .rename_dead_state(id, kb_index, old, new)
+            .map_err(js_err)
+    }
+
     pub fn set_terminator(
         &mut self,
         id: u32,

@@ -17,6 +17,8 @@ export function DeadKeysPage() {
   const refreshSnapshot = useEditor((s) => s.refreshSnapshot);
   const refreshDocs = useEditor((s) => s.refreshDocs);
   const refreshIssues = useEditor((s) => s.refreshIssues);
+  const [renaming, setRenaming] = React.useState<string | null>(null);
+  const [newName, setNewName] = React.useState("");
   const [view, setView] = React.useState<ActionsView | null>(null);
 
   const reload = React.useCallback(async () => {
@@ -100,7 +102,7 @@ export function DeadKeysPage() {
                 {editableStates.map((s) => (
                   <tr key={s} className="border-t border-[var(--border)]">
                     <td className="px-4 py-2 font-medium">
-                      <Badge tone="warning">{s}</Badge>
+                      {renaming === s ? <div className="flex items-center gap-2"><Input value={newName} aria-label={t("deadkeys.renameLabel")} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null); }} /><Button size="sm" disabled={!newName.trim()} onClick={async () => { try { await ipc.renameDeadState(activeDocId, kbIndex, s, newName.trim()); if (useEditor.getState().deadState === s) await useEditor.getState().setDeadState(newName.trim()); setRenaming(null); await afterEdit(); } catch (e) { toast.error(t("deadkeys.renameFailed"), { description: String(e) }); } }}>{t("deadkeys.renameSave")}</Button><Button size="sm" variant="ghost" onClick={() => setRenaming(null)}>{t("keyeditor.cancel")}</Button></div> : <div className="flex items-center gap-2"><Badge tone="warning">{s}</Badge><Button size="sm" variant="ghost" onClick={() => { setNewName(s); setRenaming(s); }}>{t("deadkeys.rename")}</Button></div>}
                     </td>
                     <td className="px-4 py-2">
                       <Input

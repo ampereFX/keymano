@@ -1,4 +1,13 @@
 {
+  "unicode.addFavorites": "Add to favorites ({{count}})",
+  "unicode.removeFavorites": "Remove from favorites ({{count}})",
+  "ctx.selectDead": "Select dead key state…",
+  "keyeditor.newState": "New state",
+  "keyeditor.existingState": "Existing state",
+  "deadkeys.rename": "Rename",
+  "deadkeys.renameLabel": "New state name",
+  "deadkeys.renameSave": "Save",
+  "deadkeys.renameFailed": "Could not rename state",
   "live.label": "இயற்பியல் விசைப்பலகை",
   "live.hint": "அழுத்திய விசைகளை முன்னிலைப்படுத்தி மாற்று விசைகளைப் பின்பற்றும்; விரைவு உள்ளீட்டில் இடைநிறுத்தப்படும்.",
   "modifier.shift": "Shift",

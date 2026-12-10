@@ -501,8 +501,8 @@ impl AppState {
         Self::state_when(kb, &set_id, index, code, dead_state)?;
         entry.push_undo("Make dead key");
         let kb = entry.keyboard_mut(kb_index)?;
-        // terminator
-        if !kb.terminators.iter().any(|w| w.state == state) {
+        // Reusing an existing state must not change its terminator behavior.
+        if !kb.states().contains(state) {
             kb.terminators.push(keylayout_core::When {
                 state: state.to_string(),
                 output: Some(terminator.to_string()),
@@ -720,6 +720,80 @@ impl AppState {
             terminators: kb.terminators.clone(),
             states: kb.states().into_iter().collect(),
         })
+    }
+
+    /// Rename all references to a state atomically within one keyboard.
+    pub fn rename_dead_state(
+        &mut self,
+        id: u32,
+        kb_index: usize,
+        old: &str,
+        new: &str,
+    ) -> Result<()> {
+        let entry = self.entry_mut(id)?;
+        let kb = entry.keyboard(kb_index)?;
+        if old == "none" || new == "none" || new.trim().is_empty() || new != new.trim() {
+            return Err(CoreError::Other(
+                "State names must be nonempty and cannot be 'none'".into(),
+            ));
+        }
+        if old == new {
+            return Ok(());
+        }
+        let states = kb.states();
+        if !states.contains(old) {
+            return Err(CoreError::Other("State does not exist".into()));
+        }
+        if states.contains(new) {
+            return Err(CoreError::Other(
+                "A state with this name already exists".into(),
+            ));
+        }
+        let ranged =
+            |action: &keylayout_core::Action| action.whens.iter().any(|w| w.through.is_some());
+        if kb.actions.iter().any(ranged)
+            || kb
+                .keymap_sets
+                .iter()
+                .flat_map(|s| &s.maps)
+                .flat_map(|m| &m.keys)
+                .any(|k| matches!(&k.value, KeyValue::InlineAction(a) if ranged(a)))
+            || kb.terminators.iter().any(|w| w.through.is_some())
+        {
+            return Err(CoreError::Other(
+                "Renaming states in layouts with state ranges is not supported".into(),
+            ));
+        }
+        entry.push_undo("Rename dead state");
+        let kb = entry.keyboard_mut(kb_index)?;
+        let rename = |w: &mut keylayout_core::When| {
+            if w.state == old {
+                w.state = new.into();
+            }
+            if w.next.as_deref() == Some(old) {
+                w.next = Some(new.into());
+            }
+        };
+        for action in &mut kb.actions {
+            for w in &mut action.whens {
+                rename(w);
+            }
+        }
+        for set in &mut kb.keymap_sets {
+            for map in &mut set.maps {
+                for key in &mut map.keys {
+                    if let KeyValue::InlineAction(action) = &mut key.value {
+                        for w in &mut action.whens {
+                            rename(w);
+                        }
+                    }
+                }
+            }
+        }
+        for w in &mut kb.terminators {
+            rename(w);
+        }
+        Ok(())
     }
 
     /// Set (or create) the terminator output for a state.
@@ -1009,6 +1083,59 @@ mod tests {
                 .output
                 .as_deref(),
             Some("X")
+        );
+    }
+
+    #[test]
+    fn rename_dead_state_preserves_transitions_and_undo() {
+        let mut app = AppState::new();
+        let doc = app.new_document(Template::Standard, "T");
+        app.make_key_dead(doc.id, 0, 0, 0, 0, "none", "⌥あ", "´")
+            .unwrap();
+        app.set_key_output(doc.id, 0, 0, 0, "⌥あ", 1, "α".into())
+            .unwrap();
+        app.make_key_dead(doc.id, 0, 0, 0, 2, "⌥あ", "nested", "")
+            .unwrap();
+        app.rename_dead_state(doc.id, 0, "⌥あ", "custom").unwrap();
+        assert_eq!(
+            app.get_snapshot(doc.id, 0, 0, 0, "none").unwrap().keys[0]
+                .next_state
+                .as_deref(),
+            Some("custom")
+        );
+        let snap = app.get_snapshot(doc.id, 0, 0, 0, "custom").unwrap();
+        assert_eq!(snap.keys[1].output.as_deref(), Some("α"));
+        assert_eq!(snap.keys[2].next_state.as_deref(), Some("nested"));
+        assert_eq!(
+            app.actions_view(doc.id, 0)
+                .unwrap()
+                .terminators
+                .iter()
+                .find(|w| w.state == "custom")
+                .unwrap()
+                .output
+                .as_deref(),
+            Some("´")
+        );
+        let xml = app.keylayout_string(doc.id, 0).unwrap();
+        let reopened = app.open_keylayout_str(&xml, None).unwrap();
+        assert_eq!(
+            app.get_snapshot(reopened.id, 0, 0, 0, "custom")
+                .unwrap()
+                .keys[1]
+                .output
+                .as_deref(),
+            Some("α")
+        );
+        assert!(app
+            .rename_dead_state(doc.id, 0, "custom", "nested")
+            .is_err());
+        app.undo(doc.id).unwrap();
+        assert_eq!(
+            app.get_snapshot(doc.id, 0, 0, 0, "none").unwrap().keys[0]
+                .next_state
+                .as_deref(),
+            Some("⌥あ")
         );
     }
 

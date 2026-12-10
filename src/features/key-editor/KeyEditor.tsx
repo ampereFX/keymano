@@ -16,8 +16,11 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
   const view = snapshot?.keys.find((k) => k.code === code);
   const [output, setOutput] = React.useState(view?.output ?? "");
   const mode = useEditor((s) => s.interactionMode);
-  const [tab, setTab] = React.useState<"output" | "dead">(mode === "createDeadKey" ? "dead" : "output");
+  const [tab, setTab] = React.useState<"output" | "dead">(mode === "createDeadKey" || mode === "selectDeadKey" ? "dead" : "output");
   const [state, setState] = React.useState("acute");
+  const availableStates = (snapshot?.dead_states ?? []).filter((s) => s !== "none");
+  const [existing, setExisting] = React.useState(mode === "selectDeadKey");
+  const [selectedState, setSelectedState] = React.useState(view?.next_state ?? availableStates[0] ?? "");
   const [terminator, setTerminator] = React.useState("´");
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -39,8 +42,9 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
     if (tab === "output") {
       if (!await setKeyOutput(code, output)) return;
     } else {
-      if (!state.trim()) return; // need a state name
-      if (!await makeKeyDead(code, state.trim(), terminator)) return;
+      const target = existing ? selectedState : state.trim();
+      if (!target || target === "none") return;
+      if (!await makeKeyDead(code, target, existing ? "" : terminator)) return;
     }
     onClose();
   };
@@ -88,6 +92,11 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
           </div>
         ) : (
           <div className="space-y-3">
+            <div className="flex gap-2 text-sm">
+              <button type="button" aria-pressed={!existing} onClick={() => setExisting(false)} className={!existing ? "text-[var(--accent)]" : ""}>{t("keyeditor.newState")}</button>
+              <button type="button" aria-pressed={existing} disabled={!availableStates.length} onClick={() => setExisting(true)} className={existing ? "text-[var(--accent)]" : ""}>{t("keyeditor.existingState")}</button>
+            </div>
+            {existing ? <div className="space-y-1"><Label htmlFor="ke-existing">{t("keyeditor.existingState")}</Label><select id="ke-existing" className="km-select w-full rounded-lg border border-[var(--border)] p-2" value={selectedState} onChange={(e) => setSelectedState(e.target.value)}>{availableStates.map((s) => <option key={s} value={s}>{s}</option>)}</select></div> : <>
             <div className="space-y-1">
               <Label htmlFor="ke-state">{t("keyeditor.deadState")}</Label>
               <Input id="ke-state" value={state} onChange={(e) => setState(e.target.value)} />
@@ -96,6 +105,7 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
               <Label htmlFor="ke-term">{t("keyeditor.terminator")}</Label>
               <Input id="ke-term" value={terminator} onChange={(e) => setTerminator(e.target.value)} />
             </div>
+            </>}
           </div>
         )}
 
@@ -117,7 +127,7 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
               variant="accent"
               size="sm"
               onClick={confirm}
-              disabled={tab === "dead" && !state.trim()}
+              disabled={tab === "dead" && (existing ? !selectedState : !state.trim() || state.trim() === "none")}
             >
               {t("keyeditor.confirm")}
             </Button>

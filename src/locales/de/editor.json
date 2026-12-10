@@ -1,4 +1,13 @@
 {
+  "unicode.addFavorites": "Zu Favoriten hinzufügen ({{count}})",
+  "unicode.removeFavorites": "Aus Favoriten entfernen ({{count}})",
+  "ctx.selectDead": "Tottasten-Zustand auswählen…",
+  "keyeditor.newState": "Neuer Zustand",
+  "keyeditor.existingState": "Vorhandener Zustand",
+  "deadkeys.rename": "Umbenennen",
+  "deadkeys.renameLabel": "Neuer Zustandsname",
+  "deadkeys.renameSave": "Speichern",
+  "deadkeys.renameFailed": "Zustand konnte nicht umbenannt werden",
   "live.label": "Physische Tastatur",
   "live.hint": "Gedrückte Tasten und Modifier-Ebenen live anzeigen; in Quick Entry pausiert.",
   "modifier.shift": "Umschalt",
