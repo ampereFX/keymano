@@ -43,6 +43,30 @@ fi
 if command -v rustup >/dev/null 2>&1; then
   stage="preparing Rust WebAssembly target"
   rustup target add wasm32-unknown-unknown
+  # Homebrew's `rust` formula also installs a rustc/cargo into /opt/homebrew/bin,
+  # and it wins over rustup once this script puts /opt/homebrew/bin on PATH.
+  # That compiler ships no wasm32 std and rejects rustup's (different build
+  # flags give "found crate `core` compiled by an incompatible version of
+  # rustc", E0514), so pin every Rust invocation in this build to the same
+  # rustup-managed toolchain instead of relying on PATH resolution.
+  if ! rustup_bin="$(dirname "$(rustup which rustc)")" || [[ ! -x "$rustup_bin/rustc" ]]; then
+    echo "Could not locate a rustup-managed Rust toolchain." >&2
+    exit 1
+  fi
+  if [[ ! -x "$rustup_bin/cargo" ]]; then
+    echo "Rust toolchain at $rustup_bin is missing cargo." >&2
+    exit 1
+  fi
+  export PATH="$rustup_bin:$PATH"
+  export RUSTC="$rustup_bin/rustc"
+  export CARGO="$rustup_bin/cargo"
+  # `rustup target add` above must have landed in this exact toolchain.
+  if [[ ! -d "$("$RUSTC" --print sysroot)/lib/rustlib/wasm32-unknown-unknown/lib" ]]; then
+    echo "Rust toolchain $("$RUSTC" -vV | head -n 1) has no wasm32-unknown-unknown std." >&2
+    echo "Run: rustup target add wasm32-unknown-unknown" >&2
+    exit 1
+  fi
+  echo "==> Using $("$RUSTC" -vV | head -n 1)"
 fi
 
 stage="installing locked JavaScript dependencies"
