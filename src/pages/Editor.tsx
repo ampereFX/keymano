@@ -241,7 +241,7 @@ export function EditorPage() {
 
   return (
     <div className="flex h-full flex-col gap-4 lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div data-tour="tour-modbar">
             <ModifierBar />
@@ -314,7 +314,7 @@ export function EditorPage() {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-auto" data-tour="tour-keyboard">
+        <div className="shrink-0" data-tour="tour-keyboard">
           <Keyboard
             selectedCodes={selectedCodes}
             setSelectedCodes={setSelectedCodes}
@@ -322,12 +322,12 @@ export function EditorPage() {
             onContextKey={(code, x, y) => { if (useEditor.getState().lockPreview()) setCtxMenu({ code, x, y }); }}
           />
         </div>
+        <UnicodeBrowser />
       </div>
 
-      <aside data-tour="tour-inspector" className="w-full shrink-0 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 lg:w-96">
+      <aside data-tour="tour-inspector" className="w-full shrink-0 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 lg:w-72">
         <h3 className="font-display mb-3 text-base font-semibold">{te("inspector.title")}</h3>
         <Inspector onEdit={openEdit} />
-        <div className="mt-4"><UnicodeBrowser /></div>
       </aside>
 
       {editing != null && <KeyEditor key={editing} code={editing} onClose={closeEdit} />}
