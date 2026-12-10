@@ -96,7 +96,7 @@ export const KeyCap = React.memo(function KeyCap({
   const handleClick = () => onSelect();
   const handleDouble = () => editable && onEdit();
 
-  const fontSize = main.length > 2 ? unit * 0.26 : unit * 0.38;
+  const fontSize = Math.min(main.length > 2 ? unit * 0.26 : unit * 0.38, h * 0.65);
 
   const cx = geo.shape === "l-enter" ? (geo.rects![1].x + (geo.rects![1].w ?? 1) / 2) * unit : x + w / 2;
   const cy = geo.shape === "l-enter" ? (geo.rects![0].y + (geo.rects![1].y + 1)) / 2 * unit : y + h / 2;

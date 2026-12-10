@@ -63,6 +63,26 @@ describe("geometry presets", () => {
     }
   });
 
+  it("never overlaps distinct physical keycaps in any geometry", () => {
+    for (const type of ["ansi", "iso", "jis"] as const) {
+      const rects = geometryFor(type).rows.flatMap((row) =>
+        row.keys.flatMap((key) =>
+          (key.rects ?? [{ x: key.x, y: key.y ?? row.y, w: key.w ?? 1, h: key.h ?? 1 }])
+            .map((rect) => ({ code: key.code, x: rect.x, y: rect.y, w: rect.w ?? 1, h: rect.h ?? 1 })),
+        ),
+      );
+      for (let i = 0; i < rects.length; i++) {
+        const a = rects[i];
+        for (const b of rects.slice(i + 1)) {
+          if (a.code === b.code) continue;
+          const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+          const overlapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+          expect(overlapX > 0 && overlapY > 0, `${type}: keys ${a.code} and ${b.code}`).toBe(false);
+        }
+      }
+    }
+  });
+
   it("iso has the L-enter shape", () => {
     const iso = geometryFor("iso");
     const enter = iso.rows.flatMap((r) => r.keys).find((k) => k.code === 36);

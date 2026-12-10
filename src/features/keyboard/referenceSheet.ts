@@ -54,7 +54,7 @@ function keyboardMarkup(
         const top = Math.min(...rects.map((r) => r.y));
         const bottom = Math.max(...rects.map((r) => r.y + (r.h ?? 1)));
         const cy = oy + ((top + bottom) / 2) * unit;
-        const fs = main.length > 2 ? unit * 0.26 : unit * 0.38;
+        const fs = Math.min(main.length > 2 ? unit * 0.26 : unit * 0.38, (bottom - top) * unit * 0.65);
         parts.push(
           `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-family="ui-sans-serif,system-ui,sans-serif" fill="#000">${esc(main)}</text>`,
         );

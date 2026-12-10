@@ -105,13 +105,13 @@
         { "code": 54, "x": 9.25, "w": 1.25, "label": "command", "kind": "modifier" },
         { "code": 61, "x": 10.5, "w": 1.25, "label": "option", "kind": "modifier" },
         { "code": 123, "x": 12, "label": "←", "kind": "special" },
-        { "code": 125, "x": 13, "label": "↓", "kind": "special" },
+        { "code": 125, "x": 13, "y": 5.75, "h": 0.5, "label": "↓", "kind": "special" },
         { "code": 124, "x": 14, "label": "→", "kind": "special" }
       ]
     },
     {
-      "y": 4.25,
-      "keys": [{ "code": 126, "x": 13, "label": "↑", "kind": "special" }]
+      "y": 5.25,
+      "keys": [{ "code": 126, "x": 13, "h": 0.5, "label": "↑", "kind": "special" }]
     }
   ]
 }
