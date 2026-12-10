@@ -11,12 +11,14 @@ export function KeyContextMenu({
   y,
   onEdit,
   onClose,
+  selectedCodes,
 }: {
   code: number;
   x: number;
   y: number;
   onEdit: (code: number) => void;
   onClose: () => void;
+  selectedCodes: number[];
 }) {
   const { t } = useTranslation("editor");
   const clearKey = useEditor((s) => s.clearKey);
@@ -29,7 +31,9 @@ export function KeyContextMenu({
   const hasClip = useEditor((s) => s.keyClipboard) != null;
   // relink only matters when this key carries a local (non-inherited) override
   const view = useEditor((s) => s.snapshot)?.keys.find((k) => k.code === code);
-  const canRelink = view != null && !view.inherited;
+  const setDeadState = useEditor((s) => s.setDeadState);
+  const deadState = useEditor((s) => s.deadState);
+  const canRelink = deadState === "none" && view != null && !view.inherited;
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -38,10 +42,11 @@ export function KeyContextMenu({
   }, [onClose]);
 
   const items: Array<[string, () => void, boolean?]> = [
+    ...(view?.next_state ? [["Enter dead key state: " + view.next_state, () => void setDeadState(view.next_state!) ] as [string, () => void]] : []),
     [t("ctx.edit"), () => onEdit(code)],
     [t("ctx.copy"), () => copyKeyOutput(code)],
     [t("ctx.paste"), () => void pasteKeyOutput(code), !hasClip],
-    [t("ctx.clear"), () => void clearKey(code)],
+    [selectedCodes.length > 1 ? `${t("ctx.clear")} (${selectedCodes.length})` : t("ctx.clear"), () => { void (async () => { for (const key of selectedCodes.length ? selectedCodes : [code]) await clearKey(key); })(); }],
     [t("ctx.unlink"), () => void unlinkKey(code)],
     [t("ctx.relink"), () => void relinkKey(code), !canRelink],
     [t("ctx.makeDead"), () => { selectKey(code); setMode("createDeadKey"); onEdit(code); }],

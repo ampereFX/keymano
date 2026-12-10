@@ -423,6 +423,7 @@ pub fn make_key_dead(
     type_code: u32,
     mask: u16,
     code: u16,
+    dead_state: String,
     next_state: String,
     terminator: String,
 ) -> CmdResult<KeyboardSnapshot> {
@@ -432,6 +433,7 @@ pub fn make_key_dead(
         type_code,
         mask,
         code,
+        &dead_state,
         &next_state,
         &terminator,
     ))

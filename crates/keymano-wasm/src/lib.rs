@@ -184,13 +184,16 @@ impl Session {
         type_code: u32,
         mask: u16,
         code: u16,
+        dead_state: &str,
         next_state: &str,
         terminator: &str,
     ) -> Result<String, JsValue> {
         to_json(
             &self
                 .0
-                .make_key_dead(id, kb_index, type_code, mask, code, next_state, terminator)
+                .make_key_dead(
+                    id, kb_index, type_code, mask, code, dead_state, next_state, terminator,
+                )
                 .map_err(js_err)?,
         )
     }

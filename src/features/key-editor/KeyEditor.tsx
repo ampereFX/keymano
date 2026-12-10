@@ -15,7 +15,8 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
 
   const view = snapshot?.keys.find((k) => k.code === code);
   const [output, setOutput] = React.useState(view?.output ?? "");
-  const [tab, setTab] = React.useState<"output" | "dead">("output");
+  const mode = useEditor((s) => s.interactionMode);
+  const [tab, setTab] = React.useState<"output" | "dead">(mode === "createDeadKey" ? "dead" : "output");
   const [state, setState] = React.useState("acute");
   const [terminator, setTerminator] = React.useState("´");
   const inputRef = React.useRef<HTMLInputElement>(null);

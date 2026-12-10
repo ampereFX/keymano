@@ -36,7 +36,7 @@ interface WasmSession {
   modifier_map_view(id: number, kbIndex: number, type: number): string;
   set_key_output(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number, output: string): string;
   clear_key(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number): string;
-  make_key_dead(id: number, kbIndex: number, type: number, mask: number, code: number, next: string, term: string): string;
+  make_key_dead(id: number, kbIndex: number, type: number, mask: number, code: number, dead: string, next: string, term: string): string;
   swap_keys(id: number, kbIndex: number, type: number, mask: number, dead: string, a: number, b: number): string;
   unlink_key(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number): string;
   relink_key(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number): string;
@@ -126,8 +126,8 @@ export class WasmBackend {
   async clearKey(id: number, kbIndex: number, type: number, mask: number, dead: string, code: number): Promise<KeyboardSnapshot> {
     return JSON.parse((await this.s()).clear_key(id, kbIndex, type, mask, dead, code));
   }
-  async makeKeyDead(id: number, kbIndex: number, type: number, mask: number, code: number, next: string, term: string): Promise<KeyboardSnapshot> {
-    return JSON.parse((await this.s()).make_key_dead(id, kbIndex, type, mask, code, next, term));
+  async makeKeyDead(id: number, kbIndex: number, type: number, mask: number, code: number, dead: string, next: string, term: string): Promise<KeyboardSnapshot> {
+    return JSON.parse((await this.s()).make_key_dead(id, kbIndex, type, mask, code, dead, next, term));
   }
   async swapKeys(id: number, kbIndex: number, type: number, mask: number, dead: string, a: number, b: number): Promise<KeyboardSnapshot> {
     return JSON.parse((await this.s()).swap_keys(id, kbIndex, type, mask, dead, a, b));

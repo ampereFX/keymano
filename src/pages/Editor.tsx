@@ -10,6 +10,7 @@ import { usePhysicalKeyboard } from "@/features/keyboard/usePhysicalKeyboard";
 import { Keyboard } from "@/features/keyboard/Keyboard";
 import { KeyContextMenu } from "@/features/keyboard/KeyContextMenu";
 import { exportKeyboardPng } from "@/features/keyboard/exportImage";
+import { UnicodeBrowser } from "@/features/unicode/UnicodeBrowser";
 import { KeyEditor } from "@/features/key-editor/KeyEditor";
 import { Mod } from "@/lib/types";
 import { useEditor, type KbType, type InteractionMode } from "@/store/editor";
@@ -54,7 +55,7 @@ function DeadStateSelect() {
   const states = snapshot?.dead_states ?? ["none"];
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="text-[var(--text-muted)]">{t("inspector.action")}</span>
+      <span className="text-[var(--text-muted)]">{t("status.deadState", { ns: "common" })}</span>
       <select
         value={deadState}
         onChange={(e) => setDeadState(e.target.value)}
@@ -74,6 +75,7 @@ function DeadStateSelect() {
 function Toolbar() {
   const { t } = useTranslation("editor");
   const mode = useEditor((s) => s.interactionMode);
+  const deadState = useEditor((s) => s.deadState);
   const setMode = useEditor((s) => s.setMode);
   const quickEntry = useEditor((s) => s.quickEntry);
   const toggleQuickEntry = useEditor((s) => s.toggleQuickEntry);
@@ -90,9 +92,11 @@ function Toolbar() {
           <button
             key={m}
             onClick={() => setMode(m)}
+            disabled={deadState !== "none" && (m === "swapKeys" || m === "relinkKey")}
+            title={deadState !== "none" && (m === "swapKeys" || m === "relinkKey") ? "Unavailable in a dead state" : undefined}
             aria-pressed={mode === m}
             className={
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium " +
+              "disabled:opacity-40 inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium " +
               (mode === m ? "bg-[var(--panel)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text)]")
             }
           >
@@ -167,14 +171,12 @@ function Inspector({ onEdit }: { onEdit: (code: number) => void }) {
   const { t } = useTranslation("editor");
   const selectedCode = useEditor((s) => s.selectedCode);
   const snapshot = useEditor((s) => s.snapshot);
-  const deadState = useEditor((s) => s.deadState);
   const loading = useEditor((s) => s.loading);
   const view = snapshot?.keys.find((k) => k.code === selectedCode);
 
   if (selectedCode == null || !view) {
     return <p className="text-sm text-[var(--text-muted)]">{t("inspector.noSelection")}</p>;
   }
-  const editLocked = deadState !== "none";
   const row = (label: string, value: React.ReactNode) => (
     <div className="flex items-center justify-between gap-3 py-1.5 text-sm">
       <span className="text-[var(--text-muted)]">{label}</span>
@@ -197,16 +199,12 @@ function Inspector({ onEdit }: { onEdit: (code: number) => void }) {
         className="mt-3 w-full"
         variant="accent"
         size="sm"
-        disabled={editLocked || loading}
-        title={editLocked ? t("inspector.editLockedHint") : undefined}
+        disabled={loading}
         onClick={() => onEdit(view.code)}
       >
         <Pencil size={14} />
         {t("inspector.editOutput")}
       </Button>
-      {editLocked && (
-        <p className="mt-1.5 text-xs text-[var(--text-muted)]">{t("inspector.editLockedHint")}</p>
-      )}
     </div>
   );
 }
@@ -220,6 +218,11 @@ export function EditorPage() {
   const zoom = useEditor((s) => s.zoom);
   const setZoom = useEditor((s) => s.setZoom);
   const exportReferenceSheet = useEditor((s) => s.exportReferenceSheet);
+  const [selectedCodes, setSelectedCodes] = React.useState<number[]>([]);
+  const selectedCode = useEditor((s) => s.selectedCode);
+  React.useEffect(() => {
+    setSelectedCodes((codes) => selectedCode == null ? [] : codes.includes(selectedCode) ? codes : [selectedCode]);
+  }, [selectedCode]);
   const [editing, setEditing] = React.useState<number | null>(null);
   const [ctxMenu, setCtxMenu] = React.useState<{ code: number; x: number; y: number } | null>(null);
   usePhysicalKeyboard();
@@ -313,22 +316,26 @@ export function EditorPage() {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1" data-tour="tour-keyboard">
+        <div className="min-h-0 flex-1 overflow-auto" data-tour="tour-keyboard">
           <Keyboard
+            selectedCodes={selectedCodes}
+            setSelectedCodes={setSelectedCodes}
             onEditKey={openEdit}
             onContextKey={(code, x, y) => { if (useEditor.getState().lockPreview()) setCtxMenu({ code, x, y }); }}
           />
         </div>
       </div>
 
-      <aside data-tour="tour-inspector" className="w-full shrink-0 rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 lg:w-72">
+      <aside data-tour="tour-inspector" className="w-full shrink-0 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 lg:w-96">
         <h3 className="font-display mb-3 text-base font-semibold">{te("inspector.title")}</h3>
         <Inspector onEdit={openEdit} />
+        <div className="mt-4"><UnicodeBrowser /></div>
       </aside>
 
       {editing != null && <KeyEditor key={editing} code={editing} onClose={closeEdit} />}
       {ctxMenu && (
         <KeyContextMenu
+          selectedCodes={selectedCodes}
           code={ctxMenu.code}
           x={ctxMenu.x}
           y={ctxMenu.y}

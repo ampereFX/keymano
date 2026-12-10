@@ -13,7 +13,8 @@ interface Props {
   selected: boolean;
   physicallyPressed?: boolean;
   dragTarget: boolean;
-  onSelect: () => void;
+  onSelect: (e: React.MouseEvent) => void;
+  onDropCharacter?: (character: string) => void;
   onEdit: () => void;
   onContext: (e: React.MouseEvent) => void;
 }
@@ -49,6 +50,7 @@ export const KeyCap = React.memo(function KeyCap({
   physicallyPressed = false,
   dragTarget,
   onSelect,
+  onDropCharacter,
   onEdit,
   onContext,
 }: Props) {
@@ -93,7 +95,7 @@ export const KeyCap = React.memo(function KeyCap({
   // wholesale in modifier layers and would be noisy).
   const inherited = (view?.inherited ?? false) && kind === "ordinary";
 
-  const handleClick = () => onSelect();
+  const handleClick = (e: React.MouseEvent) => onSelect(e);
   const handleDouble = () => editable && onEdit();
 
   const fontSize = Math.min(main.length > 2 ? unit * 0.26 : unit * 0.38, h * 0.65);
@@ -111,6 +113,8 @@ export const KeyCap = React.memo(function KeyCap({
       onClick={handleClick}
       onDoubleClick={handleDouble}
       onContextMenu={onContext}
+      onDragOver={(e) => { if (editable && e.dataTransfer.types.includes("text/plain")) e.preventDefault(); }}
+      onDrop={(e) => { if (!editable) return; e.preventDefault(); const text = e.dataTransfer.getData("text/plain"); if (text) onDropCharacter?.(text); }}
       style={{
         cursor: editable ? "pointer" : "default",
         opacity: inherited ? 0.8 : 1,

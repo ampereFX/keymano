@@ -490,10 +490,9 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   makeKeyDead: async (code, state, terminator) => {
-    const { activeDocId, kbIndex, kbType, modMask } = get();
+    const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    await ipc.makeKeyDead(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, code, state, terminator);
-    if (get().activeDocId === activeDocId) set({ deadState: "none" });
+    await ipc.makeKeyDead(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, code, deadState, state, terminator);
     await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();

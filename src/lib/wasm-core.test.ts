@@ -67,11 +67,11 @@ describe("WasmBackend (real core)", () => {
   it("make dead key + actions view + housekeeping", async () => {
     const m = backend();
     const doc = await m.newDocument("standard", "T");
-    const snap = await m.makeKeyDead(doc.id, 0, 0, 0, 2, "acute", "´");
+    const snap = await m.makeKeyDead(doc.id, 0, 0, 0, 2, "none", "acute", "´");
     expect(snap.keys[2].is_dead).toBe(true);
     expect(snap.dead_states).toContain("acute");
     const v = await m.actionsView(doc.id, 0);
-    expect(v.actions.find((a) => a.id === "dead-acute")).toBeTruthy();
+    expect(v.actions.some((a) => a.whens.some((w) => w.next === "acute"))).toBe(true);
     expect(v.terminators.find((w) => w.state === "acute")?.output).toBe("´");
     // referenced action stays
     expect(await m.removeUnusedActions(doc.id, 0)).toBe(0);
@@ -142,10 +142,10 @@ describe("WasmBackend (real core)", () => {
   it("getXml escapes action ids / state names", async () => {
     const m = backend();
     const doc = await m.newDocument("standard", "T");
-    await m.makeKeyDead(doc.id, 0, 0, 0, 2, "a&b", "´");
+    await m.makeKeyDead(doc.id, 0, 0, 0, 2, "none", "a&b", "´");
     const xml = await m.getXml(doc.id, 0, false);
-    expect(xml).toContain("dead-a&amp;b");
-    expect(xml).not.toMatch(/id="dead-a&b"/);
+    expect(xml).toContain('next="a&amp;b"');
+    expect(xml).not.toContain('next="a&b"');
   });
 
   it("rename + duplicate produce independent docs", async () => {
@@ -165,11 +165,27 @@ describe("WasmBackend (real core)", () => {
     await expect(m.getSnapshot(999999, 0, 0, 0, "none")).rejects.toBeTruthy();
   });
 
-  it("editing a key while previewing a dead state is rejected", async () => {
+  it("editing a dead state preserves the normal output", async () => {
     const m = backend();
     const doc = await m.newDocument("standard", "T");
-    await m.makeKeyDead(doc.id, 0, 0, 0, 2, "acute", "´");
-    await expect(m.setKeyOutput(doc.id, 0, 0, 0, "acute", 5, "x")).rejects.toBeTruthy();
+    await m.makeKeyDead(doc.id, 0, 0, 0, 2, "none", "acute", "´");
+    await m.setKeyOutput(doc.id, 0, 0, 0, "acute", 5, "x");
+    expect((await m.getSnapshot(doc.id, 0, 0, 0, "acute")).keys[5].output).toBe("x");
+    expect((await m.getSnapshot(doc.id, 0, 0, 0, "none")).keys[5].output).toBe("g");
+  });
+
+  it("preserves other states and nested transitions across save and reopen", async () => {
+    const m = backend();
+    const doc = await m.newDocument("standard", "T");
+    await m.makeKeyDead(doc.id, 0, 0, 0, 0, "none", "first", "´");
+    await m.setKeyOutput(doc.id, 0, 0, 0, "first", 1, "§");
+    await m.makeKeyDead(doc.id, 0, 0, 0, 1, "first", "nested", "");
+    await m.setKeyOutput(doc.id, 0, 0, 0, "nested", 1, "π");
+    const xml = await m.getXml(doc.id, 0, false);
+    const reopened = await m.openKeylayout(xml);
+    expect((await m.getSnapshot(reopened.id, 0, 0, 0, "none")).keys[1].output).toBe("s");
+    expect((await m.getSnapshot(reopened.id, 0, 0, 0, "first")).keys[1].next_state).toBe("nested");
+    expect((await m.getSnapshot(reopened.id, 0, 0, 0, "nested")).keys[1].output).toBe("π");
   });
 
   it("exportBundleZip + bundleZipFilename produce a real zip (v0.2.2 browser path)", async () => {

@@ -15,6 +15,7 @@ pub struct KeyView {
     pub output: Option<String>,
     /// True when pressing the key enters a dead-key state.
     pub is_dead: bool,
+    pub next_state: Option<String>,
     /// Action id if the key references / contains an action.
     pub action_id: Option<String>,
     /// Glyph/legend to draw.
@@ -151,6 +152,7 @@ fn resolve_key_view(
         code,
         output: None,
         is_dead: false,
+        next_state: None,
         action_id: None,
         display: String::new(),
         code_points: Vec::new(),
@@ -196,6 +198,7 @@ fn apply_action(kb: &Keyboard, act: &Action, dead_state: &str, view: &mut KeyVie
             }
             if w.next.is_some() {
                 view.is_dead = true;
+                view.next_state = w.next.clone();
                 // entry key with no output: show the accent (terminator of the
                 // target state) as a hint glyph.
                 if view.output.is_none() {

@@ -4,6 +4,7 @@ export interface KeyView {
   code: number;
   output: string | null;
   is_dead: boolean;
+  next_state?: string | null;
   action_id: string | null;
   display: string;
   code_points: number[];

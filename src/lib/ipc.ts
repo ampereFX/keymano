@@ -294,12 +294,13 @@ export const ipc = {
     typeCode: number,
     mask: number,
     code: number,
+    deadState: string,
     nextState: string,
     terminator: string,
   ): Promise<KeyboardSnapshot> {
     if (isTauri)
-      return invoke("make_key_dead", { id, kbIndex, typeCode, mask, code, nextState, terminator });
-    return getWeb().makeKeyDead(id, kbIndex, typeCode, mask, code, nextState, terminator);
+      return invoke("make_key_dead", { id, kbIndex, typeCode, mask, code, deadState, nextState, terminator });
+    return getWeb().makeKeyDead(id, kbIndex, typeCode, mask, code, deadState, nextState, terminator);
   },
 
   async swapKeys(

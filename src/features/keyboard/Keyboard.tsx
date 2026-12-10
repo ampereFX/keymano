@@ -25,8 +25,12 @@ const MODIFIER_BIT: Record<number, number> = {
 export function Keyboard({
   onEditKey,
   onContextKey,
+  selectedCodes = [],
+  setSelectedCodes = () => {},
 }: {
   onEditKey: (code: number) => void;
+  selectedCodes?: number[];
+  setSelectedCodes?: (codes: number[]) => void;
   onContextKey?: (code: number, x: number, y: number) => void;
 }) {
   const { t } = useTranslation();
@@ -58,7 +62,21 @@ export function Keyboard({
     return m;
   }, [snapshot]);
 
-  const handleSelect = (code: number) => {
+  const handleSelect = (code: number, event: React.MouseEvent) => {
+    if (event.metaKey || event.ctrlKey) {
+      const next = selectedCodes.includes(code) ? selectedCodes.filter((c) => c !== code) : [...selectedCodes, code];
+      setSelectedCodes(next);
+      selectKey(next.includes(code) ? code : (next[next.length - 1] ?? null));
+      return;
+    }
+    if (event.shiftKey && selectedCode != null) {
+      const order = geometryFor(kbType).rows.flatMap((row) => row.keys.map((key) => key.code));
+      const a = order.indexOf(selectedCode), b = order.indexOf(code);
+      if (a >= 0 && b >= 0) setSelectedCodes([...new Set([...selectedCodes, ...order.slice(Math.min(a,b), Math.max(a,b)+1)])]);
+      selectKey(code);
+      return;
+    }
+    setSelectedCodes([code]);
     // Clicking a modifier keycap latches that layer (sticky modifiers).
     const bit = MODIFIER_BIT[code];
     if (bit !== undefined && mode !== "swapKeys") {
@@ -242,17 +260,18 @@ export function Keyboard({
               view={viewByCode.get(key.code)}
               unit={unit}
               selected={
-                selectedCode === key.code ||
+                selectedCodes.includes(key.code) || selectedCode === key.code ||
                 (MODIFIER_BIT[key.code] !== undefined &&
                   (modMask & MODIFIER_BIT[key.code]) !== 0)
               }
               physicallyPressed={pressedKeys.includes(key.code)}
               dragTarget={mode === "swapKeys" && swapFirst != null && selectedCode !== key.code}
-              onSelect={() => handleSelect(key.code)}
+              onSelect={(event) => handleSelect(key.code, event)}
+              onDropCharacter={(text) => void setKeyOutput(key.code, text)}
               onEdit={() => onEditKey(key.code)}
               onContext={(e) => {
                 e.preventDefault();
-                selectKey(key.code);
+                if (!selectedCodes.includes(key.code)) { selectKey(key.code); setSelectedCodes([key.code]); }
                 onContextKey?.(key.code, e.clientX, e.clientY);
               }}
             />

@@ -309,6 +309,57 @@ impl AppState {
         Ok(set.map_mut(index).unwrap())
     }
 
+    // Give this key its own action, preserving the resolved base value and all
+    // other states even when the original action is shared or inherited.
+    fn set_state_when(
+        kb: &mut keylayout_core::Keyboard,
+        set_id: &str,
+        index: u32,
+        code: u16,
+        when: keylayout_core::When,
+    ) -> Result<()> {
+        let value = keylayout_core::resolve::resolve_key_value(kb, set_id, index, code)
+            .map(|(v, _)| v.clone());
+        let mut action = match value {
+            Some(KeyValue::ActionRef(id)) => kb
+                .action(&id)
+                .cloned()
+                .ok_or_else(|| CoreError::Other(format!("Missing action {id}")))?,
+            Some(KeyValue::InlineAction(a)) => a,
+            Some(KeyValue::Output(output)) => keylayout_core::Action {
+                id: String::new(),
+                whens: vec![keylayout_core::When {
+                    state: "none".into(),
+                    output: Some(output),
+                    next: None,
+                    through: None,
+                    multiplier: None,
+                }],
+            },
+            None => keylayout_core::Action {
+                id: String::new(),
+                whens: vec![],
+            },
+        };
+        let mut suffix = 0;
+        let id = loop {
+            let candidate = format!("keymano-{code}-{suffix}");
+            if kb.action(&candidate).is_none() {
+                break candidate;
+            }
+            suffix += 1;
+        };
+        action.id = id.clone();
+        action.whens.retain(|w| w.state != when.state);
+        action.whens.push(when);
+        kb.actions.push(action);
+        Self::ensure_map(kb, set_id, index)?.set_key(Key {
+            code,
+            value: KeyValue::ActionRef(id),
+        });
+        Ok(())
+    }
+
     pub fn set_key_output(
         &mut self,
         id: u32,
@@ -319,22 +370,23 @@ impl AppState {
         code: u16,
         output: String,
     ) -> Result<KeyboardSnapshot> {
-        // Editing the keymap while previewing a dead state would overwrite an
-        // action reference with a literal and destroy the dead key (P1-10).
-        if dead_state != "none" {
-            return Err(CoreError::Other(
-                "Switch the dead state back to ‘none’ before editing a key (or edit the action on the Dead Keys page)".into(),
-            ));
-        }
         let entry = self.entry_mut(id)?;
         entry.push_undo("Change output");
         let kb = entry.keyboard_mut(kb_index)?;
         let (set_id, index) = Self::target_map(kb, type_code, mask)?;
-        let map = Self::ensure_map(kb, &set_id, index)?;
-        map.set_key(Key {
+        Self::set_state_when(
+            kb,
+            &set_id,
+            index,
             code,
-            value: KeyValue::Output(output),
-        });
+            keylayout_core::When {
+                state: dead_state.into(),
+                output: Some(output),
+                next: None,
+                through: None,
+                multiplier: None,
+            },
+        )?;
         Ok(build_snapshot(
             self.entry(id)?.keyboard(kb_index)?,
             type_code,
@@ -352,17 +404,23 @@ impl AppState {
         dead_state: &str,
         code: u16,
     ) -> Result<KeyboardSnapshot> {
-        if dead_state != "none" {
-            return Err(CoreError::Other(
-                "Switch the dead state back to ‘none’ before clearing a key".into(),
-            ));
-        }
         let entry = self.entry_mut(id)?;
         entry.push_undo("Clear key");
         let kb = entry.keyboard_mut(kb_index)?;
         let (set_id, index) = Self::target_map(kb, type_code, mask)?;
-        let map = Self::ensure_map(kb, &set_id, index)?;
-        map.remove_key(code);
+        Self::set_state_when(
+            kb,
+            &set_id,
+            index,
+            code,
+            keylayout_core::When {
+                state: dead_state.into(),
+                output: Some(String::new()),
+                next: None,
+                through: None,
+                multiplier: None,
+            },
+        )?;
         Ok(build_snapshot(
             self.entry(id)?.keyboard(kb_index)?,
             type_code,
@@ -380,6 +438,7 @@ impl AppState {
         type_code: u32,
         mask: u16,
         code: u16,
+        dead_state: &str,
         state: &str,
         terminator: &str,
     ) -> Result<KeyboardSnapshot> {
@@ -387,20 +446,6 @@ impl AppState {
         entry.push_undo("Make dead key");
         let kb = entry.keyboard_mut(kb_index)?;
         let (set_id, index) = Self::target_map(kb, type_code, mask)?;
-        let action_id = format!("dead-{state}");
-        // create action if missing
-        if kb.action(&action_id).is_none() {
-            kb.actions.push(keylayout_core::Action {
-                id: action_id.clone(),
-                whens: vec![keylayout_core::When {
-                    state: "none".into(),
-                    output: None,
-                    next: Some(state.to_string()),
-                    through: None,
-                    multiplier: None,
-                }],
-            });
-        }
         // terminator
         if !kb.terminators.iter().any(|w| w.state == state) {
             kb.terminators.push(keylayout_core::When {
@@ -411,16 +456,24 @@ impl AppState {
                 multiplier: None,
             });
         }
-        let map = Self::ensure_map(kb, &set_id, index)?;
-        map.set_key(Key {
+        Self::set_state_when(
+            kb,
+            &set_id,
+            index,
             code,
-            value: KeyValue::ActionRef(action_id),
-        });
+            keylayout_core::When {
+                state: dead_state.into(),
+                output: None,
+                next: Some(state.into()),
+                through: None,
+                multiplier: None,
+            },
+        )?;
         Ok(build_snapshot(
             self.entry(id)?.keyboard(kb_index)?,
             type_code,
             ModMask(mask),
-            "none",
+            dead_state,
         ))
     }
 
@@ -434,6 +487,11 @@ impl AppState {
         code_a: u16,
         code_b: u16,
     ) -> Result<KeyboardSnapshot> {
+        if dead_state != "none" {
+            return Err(CoreError::Other(
+                "Swapping in a dead state is not supported yet".into(),
+            ));
+        }
         let entry = self.entry_mut(id)?;
         entry.push_undo("Swap keys");
         let kb = entry.keyboard_mut(kb_index)?;
@@ -518,6 +576,11 @@ impl AppState {
         dead_state: &str,
         code: u16,
     ) -> Result<KeyboardSnapshot> {
+        if dead_state != "none" {
+            return Err(CoreError::Other(
+                "Relinking in a dead state would discard other states".into(),
+            ));
+        }
         let entry = self.entry_mut(id)?;
         entry.push_undo("Relink key");
         let kb = entry.keyboard_mut(kb_index)?;
@@ -806,7 +869,9 @@ mod tests {
     fn make_dead_key_creates_action() {
         let mut state = AppState::new();
         let s = state.new_document(Template::Standard, "T");
-        state.make_key_dead(s.id, 0, 0, 0, 2, "acute", "´").unwrap();
+        state
+            .make_key_dead(s.id, 0, 0, 0, 2, "none", "acute", "´")
+            .unwrap();
         let snap = state.get_snapshot(s.id, 0, 0, 0, "none").unwrap();
         assert!(snap.keys[2].is_dead);
         assert!(snap.dead_states.contains(&"acute".to_string()));
@@ -863,10 +928,15 @@ mod tests {
     fn dead_key_editing_and_housekeeping() {
         let mut state = AppState::new();
         let s = state.new_document(Template::Standard, "T");
-        state.make_key_dead(s.id, 0, 0, 0, 2, "acute", "´").unwrap();
+        state
+            .make_key_dead(s.id, 0, 0, 0, 2, "none", "acute", "´")
+            .unwrap();
 
         let view = state.actions_view(s.id, 0).unwrap();
-        assert!(view.actions.iter().any(|a| a.id == "dead-acute"));
+        assert!(view
+            .actions
+            .iter()
+            .any(|a| a.whens.iter().any(|w| w.next.as_deref() == Some("acute"))));
         assert!(view.states.contains(&"acute".to_string()));
         assert_eq!(
             view.terminators
