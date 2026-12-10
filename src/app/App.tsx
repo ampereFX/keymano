@@ -290,6 +290,7 @@ export function App() {
     <div
       className="flex h-full flex-col"
       onDragOver={(e) => {
+        if (!Array.from(e.dataTransfer.types).includes("Files")) return;
         e.preventDefault();
         if (!dragging) setDragging(true);
       }}

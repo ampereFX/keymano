@@ -1,10 +1,13 @@
 import * as React from "react";
 import characters from "./characters.json";
+import { useEditor } from "@/store/editor";
 
 const STORAGE = "keymano-unicode-favorites";
 const entries = characters as [number, string, string][];
 
 export function UnicodeBrowser() {
+  const setKeyOutput = useEditor((s) => s.setKeyOutput);
+  const [dragging, setDragging] = React.useState<number | null>(null);
   const [query, setQuery] = React.useState("");
   const [favoritesOnly, setFavoritesOnly] = React.useState(false);
   const [favorites, setFavorites] = React.useState<number[]>(() => {
@@ -35,7 +38,7 @@ export function UnicodeBrowser() {
     <p className="my-2 text-xs text-[var(--text-muted)]">{matches.length} characters · Drag a character onto a key. Star it to save it for later.</p>
     <div className="flex max-h-56 flex-wrap gap-1 overflow-auto">
       {matches.slice(0, limit).map(([code, name]) => <div key={code} className="relative rounded border border-[var(--border)]" title={`${name} · U+${code.toString(16).toUpperCase()}`}>
-        <button draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", String.fromCodePoint(code)); e.dataTransfer.effectAllowed = "copy"; }} className="h-12 w-12 cursor-grab text-xl" aria-label={`${name}, drag to key`}>{String.fromCodePoint(code)}</button>
+        <button onPointerDown={(e) => { if (e.button !== 0) return; e.currentTarget.setPointerCapture(e.pointerId); setDragging(code); }} onPointerUp={(e) => { const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-keycode]"); const key = target?.getAttribute("data-keycode"); if (key != null) void setKeyOutput(Number(key), String.fromCodePoint(code)); setDragging(null); }} onPointerCancel={() => setDragging(null)} className={`h-12 w-12 touch-none cursor-grab select-none text-xl ${dragging === code ? "opacity-50" : ""}`} aria-label={`${name}, drag to key`}>{String.fromCodePoint(code)}</button>
         <button className="absolute right-0 top-0 text-xs" aria-label={`${favorites.includes(code) ? "Remove" : "Add"} ${name} ${favorites.includes(code) ? "from" : "to"} favorites`} onClick={() => toggle(code)}>{favorites.includes(code) ? "★" : "☆"}</button>
       </div>)}
       {matches.length > limit && <button className="px-3 text-sm underline" onClick={() => setLimit(limit + 120)}>Show more</button>}

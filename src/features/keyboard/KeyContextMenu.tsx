@@ -33,7 +33,7 @@ export function KeyContextMenu({
   const view = useEditor((s) => s.snapshot)?.keys.find((k) => k.code === code);
   const setDeadState = useEditor((s) => s.setDeadState);
   const deadState = useEditor((s) => s.deadState);
-  const canRelink = deadState === "none" && view != null && !view.inherited;
+  const canRelink = view != null && !view.inherited;
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -46,9 +46,9 @@ export function KeyContextMenu({
     [t("ctx.edit"), () => onEdit(code)],
     [t("ctx.copy"), () => copyKeyOutput(code)],
     [t("ctx.paste"), () => void pasteKeyOutput(code), !hasClip],
-    [selectedCodes.length > 1 ? `${t("ctx.clear")} (${selectedCodes.length})` : t("ctx.clear"), () => { void (async () => { for (const key of selectedCodes.length ? selectedCodes : [code]) await clearKey(key); })(); }],
+    [selectedCodes.length > 1 ? `${t("ctx.clear")} (${selectedCodes.length})` : t("ctx.clear"), () => { void (async () => { for (const key of selectedCodes.length ? selectedCodes : [code]) if (!await clearKey(key)) break; })(); }],
     [t("ctx.unlink"), () => void unlinkKey(code)],
-    [t("ctx.relink"), () => void relinkKey(code), !canRelink],
+    [deadState === "none" ? t("ctx.relink") : t("ctx.restoreState"), () => void relinkKey(code), !canRelink],
     [t("ctx.makeDead"), () => { selectKey(code); setMode("createDeadKey"); onEdit(code); }],
   ];
 

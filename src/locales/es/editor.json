@@ -11,6 +11,7 @@
   "ctx.paste": "Pegar salida",
   "ctx.clear": "Borrar",
   "ctx.unlink": "Desvincular (hacer absoluto)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "Relincular (heredar de la base)",
   "ctx.makeDead": "Crear tecla muerta…",
   "tool.edit": "Editar",

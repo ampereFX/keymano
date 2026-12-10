@@ -11,6 +11,7 @@
   "ctx.paste": "Incolla output",
   "ctx.clear": "Cancella",
   "ctx.unlink": "Scollega (rendi assoluto)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "Ricollega (eredita dalla base)",
   "ctx.makeDead": "Rendi tasto morto…",
   "tool.edit": "Modifica",

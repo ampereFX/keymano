@@ -169,9 +169,9 @@ interface EditorState {
 
   refreshSnapshot: () => Promise<void>;
   refreshIssues: () => Promise<void>;
-  setKeyOutput: (code: number, output: string) => Promise<void>;
-  clearKey: (code: number) => Promise<void>;
-  makeKeyDead: (code: number, state: string, terminator: string) => Promise<void>;
+  setKeyOutput: (code: number, output: string) => Promise<boolean | undefined>;
+  clearKey: (code: number) => Promise<boolean | undefined>;
+  makeKeyDead: (code: number, state: string, terminator: string) => Promise<boolean | undefined>;
   unlinkKey: (code: number) => Promise<void>;
   relinkKey: (code: number) => Promise<void>;
   exportReferenceSheet: () => Promise<void>;
@@ -474,28 +474,33 @@ export const useEditor = create<EditorState>((set, get) => ({
     const snap = await guard("guard.setOutput", () =>
       ipc.setKeyOutput(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code, output),
     );
-    if (!snap) return;
+    if (!snap) return false;
     await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
+    return true;
   },
 
   clearKey: async (code) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    await ipc.clearKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
+    const snap = await guard("guard.setOutput", () => ipc.clearKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code));
+    if (!snap) return false;
     await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
+    return true;
   },
 
   makeKeyDead: async (code, state, terminator) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    await ipc.makeKeyDead(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, code, deadState, state, terminator);
+    const snap = await guard("guard.setOutput", () => ipc.makeKeyDead(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, code, deadState, state, terminator));
+    if (!snap) return false;
     await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
+    return true;
   },
 
   unlinkKey: async (code) => {
@@ -510,7 +515,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   relinkKey: async (code) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    await ipc.relinkKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
+    const snap = await guard("guard.setOutput", () => ipc.relinkKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code));
+    if (!snap) return;
     await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
@@ -559,7 +565,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   swapKeys: async (a, b) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    await ipc.swapKeys(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, a, b);
+    const snap = await guard("guard.setOutput", () => ipc.swapKeys(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, a, b));
+    if (!snap) return;
     set({ interactionMode: "idle", swapFirst: null });
     await get().refreshSnapshot();
     await get().refreshDocs();

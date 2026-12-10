@@ -11,6 +11,7 @@
   "ctx.paste": "جای‌گذاری خروجی",
   "ctx.clear": "پاک کردن",
   "ctx.unlink": "قطع پیوند (مطلق‌کردن)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "ایجاد پیوند دوباره (ارث‌بری از پایه)",
   "ctx.makeDead": "ایجاد کلید مرده…",
   "tool.edit": "ویرایش",

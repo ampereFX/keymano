@@ -11,6 +11,7 @@
   "ctx.paste": "Dán đầu ra",
   "ctx.clear": "Xóa",
   "ctx.unlink": "Tách liên kết (làm tuyệt đối)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "Nối lại liên kết (kế thừa từ cơ sở)",
   "ctx.makeDead": "Tạo phím chết…",
   "tool.edit": "Sửa",

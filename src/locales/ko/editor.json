@@ -11,6 +11,7 @@
   "ctx.paste": "출력 붙여넣기",
   "ctx.clear": "지우기",
   "ctx.unlink": "링크 해제(절대값으로 설정)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "다시 연결(기본값에서 상속)",
   "ctx.makeDead": "데드 키로 만들기…",
   "tool.edit": "편집",

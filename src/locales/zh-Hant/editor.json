@@ -11,6 +11,7 @@
   "ctx.paste": "貼上輸出",
   "ctx.clear": "清除",
   "ctx.unlink": "取消連結（設為絕對值）",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "重新連結（繼承自基底）",
   "ctx.makeDead": "設為死鍵…",
   "tool.edit": "編輯",

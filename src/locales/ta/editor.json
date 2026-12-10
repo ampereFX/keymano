@@ -11,6 +11,7 @@
   "ctx.paste": "வெளியீட்டை ஒட்டு",
   "ctx.clear": "அழி",
   "ctx.unlink": "இணைப்பை நீக்கு (முழுமையானதாக மாற்று)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "மீண்டும் இணை (அடிப்படையிலிருந்து மரபாகப் பெறு)",
   "ctx.makeDead": "டெட் கீ ஆக செய்…",
   "tool.edit": "திருத்து",

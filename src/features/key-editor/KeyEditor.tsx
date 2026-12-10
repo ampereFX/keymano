@@ -37,10 +37,10 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
 
   const confirm = async () => {
     if (tab === "output") {
-      await setKeyOutput(code, output);
+      if (!await setKeyOutput(code, output)) return;
     } else {
       if (!state.trim()) return; // need a state name
-      await makeKeyDead(code, state.trim(), terminator);
+      if (!await makeKeyDead(code, state.trim(), terminator)) return;
     }
     onClose();
   };
@@ -104,8 +104,7 @@ export function KeyEditor({ code, onClose }: { code: number; onClose: () => void
             variant="ghost"
             size="sm"
             onClick={async () => {
-              await clearKey(code);
-              onClose();
+              if (await clearKey(code)) onClose();
             }}
           >
             {t("keyeditor.clear")}

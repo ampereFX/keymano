@@ -11,6 +11,7 @@
   "ctx.paste": "Ausgabe einfügen",
   "ctx.clear": "Löschen",
   "ctx.unlink": "Verknüpfen aufheben (absolut machen)",
+  "ctx.restoreState": "Zustand aus Basis übernehmen",
   "ctx.relink": "Erneut verknüpfen (vom Basis-Layout übernehmen)",
   "ctx.makeDead": "Tottaste erstellen…",
   "tool.edit": "Bearbeiten",

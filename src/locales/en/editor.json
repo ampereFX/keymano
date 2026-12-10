@@ -11,6 +11,7 @@
   "ctx.paste": "Paste output",
   "ctx.clear": "Clear",
   "ctx.unlink": "Unlink (make absolute)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "Relink (inherit from base)",
   "ctx.makeDead": "Make dead key…",
   "tool.edit": "Edit",

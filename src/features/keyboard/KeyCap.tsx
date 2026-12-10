@@ -109,12 +109,13 @@ export const KeyCap = React.memo(function KeyCap({
       aria-label={`key ${geo.code}: ${main || (chip ?? "empty")}`}
       tabIndex={-1}
       data-keycap={editable ? "1" : undefined}
+      data-keycode={editable ? geo.code : undefined}
       data-physical-pressed={physicallyPressed ? "true" : undefined}
       onClick={handleClick}
       onDoubleClick={handleDouble}
       onContextMenu={onContext}
       onDragOver={(e) => { if (editable && e.dataTransfer.types.includes("text/plain")) e.preventDefault(); }}
-      onDrop={(e) => { if (!editable) return; e.preventDefault(); const text = e.dataTransfer.getData("text/plain"); if (text) onDropCharacter?.(text); }}
+      onDrop={(e) => { if (!editable) return; e.preventDefault(); e.stopPropagation(); const text = e.dataTransfer.getData("text/plain"); if (text) onDropCharacter?.(text); }}
       style={{
         cursor: editable ? "pointer" : "default",
         opacity: inherited ? 0.8 : 1,

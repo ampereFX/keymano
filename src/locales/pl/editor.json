@@ -11,6 +11,7 @@
   "ctx.paste": "Wklej wyjście",
   "ctx.clear": "Wyczyść",
   "ctx.unlink": "Odłącz (ustaw bezwzględnie)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "Połącz ponownie (dziedzicz z bazowego)",
   "ctx.makeDead": "Utwórz martwy klawisz…",
   "tool.edit": "Edytuj",

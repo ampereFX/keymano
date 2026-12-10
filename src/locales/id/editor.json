@@ -11,6 +11,7 @@
   "ctx.paste": "Tempel output",
   "ctx.clear": "Bersihkan",
   "ctx.unlink": "Putuskan tautan (buat absolut)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "Tautkan ulang (warisi dari dasar)",
   "ctx.makeDead": "Buat dead key…",
   "tool.edit": "Edit",

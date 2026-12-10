@@ -11,6 +11,7 @@
   "ctx.paste": "لصق الناتج",
   "ctx.clear": "مسح",
   "ctx.unlink": "إلغاء الربط (جعلها مطلقة)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "إعادة الربط (توريث من الأساسي)",
   "ctx.makeDead": "جعلها مفتاحًا ميتًا…",
   "tool.edit": "تحرير",

@@ -11,6 +11,7 @@
   "ctx.paste": "出力を貼り付け",
   "ctx.clear": "クリア",
   "ctx.unlink": "リンク解除（絶対指定にする）",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "再リンク（ベースから継承）",
   "ctx.makeDead": "死活キーにする…",
   "tool.edit": "編集",

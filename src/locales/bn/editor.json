@@ -11,6 +11,7 @@
   "ctx.paste": "আউটপুট পেস্ট করুন",
   "ctx.clear": "মুছুন",
   "ctx.unlink": "আনলিংক করুন (পরম করুন)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "পুনরায় লিংক করুন (বেস থেকে উত্তরাধিকার নিন)",
   "ctx.makeDead": "ডেড কী তৈরি করুন…",
   "tool.edit": "সম্পাদনা",

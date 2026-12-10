@@ -11,6 +11,7 @@
   "ctx.paste": "Вставити вихід",
   "ctx.clear": "Очистити",
   "ctx.unlink": "Від’єднати (зробити абсолютним)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "Пов’язати знову (успадкувати від бази)",
   "ctx.makeDead": "Зробити мертву клавішу…",
   "tool.edit": "Редагувати",

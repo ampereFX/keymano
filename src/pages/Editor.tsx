@@ -82,7 +82,7 @@ function Toolbar() {
   const tools: Array<[InteractionMode, string, React.ReactNode]> = [
     ["idle", t("tool.edit"), <Pencil size={14} key="e" />],
     ["unlinkKey", t("tool.unlink"), <Link2Off size={14} key="u" />],
-    ["relinkKey", t("tool.relink"), <Link2 size={14} key="r" />],
+    ["relinkKey", deadState === "none" ? t("tool.relink") : t("ctx.restoreState"), <Link2 size={14} key="r" />],
     ["swapKeys", t("tool.swap"), <ArrowLeftRight size={14} key="s" />],
   ];
   return (
@@ -92,8 +92,6 @@ function Toolbar() {
           <button
             key={m}
             onClick={() => setMode(m)}
-            disabled={deadState !== "none" && (m === "swapKeys" || m === "relinkKey")}
-            title={deadState !== "none" && (m === "swapKeys" || m === "relinkKey") ? "Unavailable in a dead state" : undefined}
             aria-pressed={mode === m}
             className={
               "disabled:opacity-40 inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium " +

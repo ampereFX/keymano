@@ -11,6 +11,7 @@
   "ctx.paste": "آؤٹ پٹ چسپاں کریں",
   "ctx.clear": "صاف کریں",
   "ctx.unlink": "ان لنک کریں (مطلق بنائیں)",
+  "ctx.restoreState": "Restore state from base",
   "ctx.relink": "دوبارہ لنک کریں (بنیاد سے وراثت لیں)",
   "ctx.makeDead": "ڈیڈ کی بنائیں…",
   "tool.edit": "ترمیم",
