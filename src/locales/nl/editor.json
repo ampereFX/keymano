@@ -1,4 +1,6 @@
 {
+  "live.label": "Fysiek toetsenbord",
+  "live.hint": "Markeer ingedrukte toetsen en volg modificatietoetsen; gepauzeerd bij snelle invoer.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

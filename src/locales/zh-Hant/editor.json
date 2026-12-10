@@ -1,4 +1,6 @@
 {
+  "live.label": "實體鍵盤",
+  "live.hint": "醒目顯示按下的按鍵並跟隨修飾鍵；快速輸入時暫停。",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

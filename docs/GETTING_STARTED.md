@@ -142,3 +142,31 @@ For questions and help, see [SUPPORT.md](../SUPPORT.md).
 - **Gatekeeper** — macOS's security check that warns about unsigned apps.
 - **Source code** — the human-written instructions the app is built from.
 - **Build / compile** — turning source code into a runnable app (developers only).
+
+## Find keys with the physical keyboard
+
+The **Live keyboard** chip in the editor is enabled by default. Press a key
+while the editor is active: its on-screen position lights up and ordinary
+keys are selected in the Inspector, even when your system uses a different
+input source from the document. Selection remains after releasing the key.
+Keys not present in the compact drawing (for example a numeric keypad key)
+can still be inspected by their Apple virtual keycode.
+
+Hold Shift, Option, Control or Command to display that modifier layer;
+release them to restore the previous layer. Multiple held modifiers combine,
+and left/right Shift, Option and Control are distinguished. Click modifier
+chips/keycaps to latch modifiers manually, independently of the physical
+keyboard. To edit an alternate-layer mapping, hold its modifier(s) while
+opening the key editor, or latch the layer with the mouse. The open dialog
+or context menu keeps its original modifier layer even if you release the
+physical keys.
+
+Live keyboard interaction is a read-only preview; simply pressing keys
+never edits the document. It pauses for text fields and Quick Entry, and
+transient physical state is cleared on focus loss. Click the chip to disable
+live interaction and restore the original keyboard-navigation behavior.
+Dead key states are still chosen with the existing State selector.
+
+The preview handles keyboard events delivered to the foreground editor;
+OS-reserved shortcuts, media keys intercepted by the OS, and keys with no
+recognizable physical code cannot be captured.

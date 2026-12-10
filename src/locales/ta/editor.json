@@ -1,4 +1,6 @@
 {
+  "live.label": "இயற்பியல் விசைப்பலகை",
+  "live.hint": "அழுத்திய விசைகளை முன்னிலைப்படுத்தி மாற்று விசைகளைப் பின்பற்றும்; விரைவு உள்ளீட்டில் இடைநிறுத்தப்படும்.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

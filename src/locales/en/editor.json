@@ -1,4 +1,6 @@
 {
+  "live.label": "Live keyboard",
+  "live.hint": "Highlight physical keys and follow held modifiers; paused in Quick Entry.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

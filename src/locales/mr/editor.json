@@ -1,4 +1,6 @@
 {
+  "live.label": "भौतिक कीबोर्ड",
+  "live.hint": "दाबलेल्या की ठळक करा आणि मॉडिफायरचे अनुसरण करा; जलद नोंदीत थांबवले जाते.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

@@ -1,4 +1,6 @@
 {
+  "live.label": "Teclado físico",
+  "live.hint": "Resaltar las teclas pulsadas y seguir los modificadores; en pausa durante la entrada rápida.",
   "modifier.shift": "Mayús",
   "modifier.option": "Opción",
   "modifier.control": "Control",

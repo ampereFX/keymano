@@ -1,4 +1,6 @@
 {
+  "live.label": "Keyboard fisik",
+  "live.hint": "Sorot tombol yang ditekan dan ikuti pengubah; dijeda saat entri cepat.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

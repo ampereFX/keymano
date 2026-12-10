@@ -1,4 +1,6 @@
 {
+  "live.label": "Фізична клавіатура",
+  "live.hint": "Підсвічує натиснуті клавіші та відстежує модифікатори; призупинено під час швидкого введення.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

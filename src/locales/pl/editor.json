@@ -1,4 +1,6 @@
 {
+  "live.label": "Klawiatura fizyczna",
+  "live.hint": "Podświetla naciśnięte klawisze i śledzi modyfikatory; wstrzymane podczas szybkiego wprowadzania.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

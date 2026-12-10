@@ -1,4 +1,6 @@
 {
+  "live.label": "Fiziksel klavye",
+  "live.hint": "Basılan tuşları vurgular ve değiştirici tuşları izler; hızlı girişte duraklatılır.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

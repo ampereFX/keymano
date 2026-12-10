@@ -35,6 +35,7 @@ export function Keyboard({
   const zoom = useEditor((s) => s.zoom);
   const selectedCode = useEditor((s) => s.selectedCode);
   const modMask = useEditor((s) => s.modMask);
+  const pressedKeys = useEditor((s) => s.pressedKeys);
   const mode = useEditor((s) => s.interactionMode);
   const swapFirst = useEditor((s) => s.swapFirst);
   const selectKey = useEditor((s) => s.selectKey);
@@ -65,6 +66,7 @@ export function Keyboard({
       selectKey(code);
       return;
     }
+    if (useEditor.getState().loading && mode !== "idle") return;
     if (mode === "swapKeys") {
       if (swapFirst == null) {
         useEditor.setState({ swapFirst: code });
@@ -156,6 +158,7 @@ export function Keyboard({
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey) return;
     // Quick Entry: a printable key fills the selected key's output + advances
     if (
       quickEntry &&
@@ -192,6 +195,7 @@ export function Keyboard({
       role="application"
       aria-label={t("a11y.keyboard", { kbType })}
       tabIndex={0}
+      data-live-keyboard
       onKeyDown={onKeyDown}
       onMouseDown={(e) => e.currentTarget.focus()}
     >
@@ -242,6 +246,7 @@ export function Keyboard({
                 (MODIFIER_BIT[key.code] !== undefined &&
                   (modMask & MODIFIER_BIT[key.code]) !== 0)
               }
+              physicallyPressed={pressedKeys.includes(key.code)}
               dragTarget={mode === "swapKeys" && swapFirst != null && selectedCode !== key.code}
               onSelect={() => handleSelect(key.code)}
               onEdit={() => onEditKey(key.code)}

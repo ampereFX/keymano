@@ -548,7 +548,7 @@ export function App() {
         {!hasDoc ? (
           <WelcomePage />
         ) : page === "editor" ? (
-          <EditorPage />
+          <EditorPage key={activeDocId} />
         ) : page === "modifiers" ? (
           <ModifiersPage />
         ) : page === "deadkeys" ? (

@@ -1,4 +1,6 @@
 {
+  "live.label": "Tastiera fisica",
+  "live.hint": "Evidenzia i tasti premuti e segue i modificatori; in pausa durante l’inserimento rapido.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

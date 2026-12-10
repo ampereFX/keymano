@@ -1,4 +1,6 @@
 {
+  "live.label": "Bàn phím vật lý",
+  "live.hint": "Làm nổi bật phím đang nhấn và theo dõi phím bổ trợ; tạm dừng khi nhập nhanh.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

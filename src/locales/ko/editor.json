@@ -1,4 +1,6 @@
 {
+  "live.label": "물리 키보드",
+  "live.hint": "누른 키를 강조하고 보조 키를 따라 표시합니다. 빠른 입력 중에는 일시 중지됩니다.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

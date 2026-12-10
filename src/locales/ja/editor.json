@@ -1,4 +1,6 @@
 {
+  "live.label": "物理キーボード",
+  "live.hint": "押したキーを強調し、修飾キーに追従します。クイック入力中は一時停止します。",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

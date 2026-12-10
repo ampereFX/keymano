@@ -1,4 +1,6 @@
 {
+  "live.label": "فزیکل کی بورڈ",
+  "live.hint": "دبائی گئی کلیدوں کو نمایاں کریں اور موڈیفائرز کی پیروی کریں؛ فوری اندراج کے دوران موقوف۔",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

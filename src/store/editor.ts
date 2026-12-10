@@ -104,6 +104,13 @@ function saveRecents(list: RecentFile[]) {
   }
 }
 
+let snapshotRequest = 0;
+const LIVE_KEY = "keymano-live-keyboard";
+function loadLiveKeyboard(): boolean {
+  try { return localStorage.getItem(LIVE_KEY) !== "false"; }
+  catch { return true; }
+}
+
 interface EditorState {
   docs: DocSummary[];
   activeDocId: number | null;
@@ -111,6 +118,11 @@ interface EditorState {
 
   kbType: KbType;
   modMask: number;
+  manualModMask: number;
+  physicalModMask: number;
+  pressedKeys: number[];
+  liveKeyboard: boolean;
+  lockedModMask: number | null;
   deadState: string;
   zoom: number;
   selectedCode: number | null;
@@ -145,6 +157,10 @@ interface EditorState {
 
   setKbType: (t: KbType) => Promise<void>;
   toggleMod: (bit: number) => Promise<void>;
+  toggleLiveKeyboard: () => void;
+  updatePhysicalKeys: (keys: number[], mask: number) => Promise<void>;
+  lockPreview: () => boolean;
+  unlockPreview: () => Promise<void>;
   setDeadState: (s: string) => Promise<void>;
   setZoom: (z: number) => void;
   selectKey: (code: number | null) => void;
@@ -173,6 +189,11 @@ export const useEditor = create<EditorState>((set, get) => ({
   kbIndex: 0,
   kbType: "ansi",
   modMask: 0,
+  manualModMask: 0,
+  physicalModMask: 0,
+  pressedKeys: [],
+  liveKeyboard: loadLiveKeyboard(),
+  lockedModMask: null,
   deadState: "none",
   zoom: 1,
   selectedCode: null,
@@ -300,7 +321,11 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   setActiveDoc: async (id) => {
-    set({ activeDocId: id, kbIndex: 0, selectedCode: null, deadState: "none", modMask: 0 });
+    set({
+      activeDocId: id, kbIndex: 0, selectedCode: null, deadState: "none",
+      modMask: 0, manualModMask: 0, physicalModMask: 0, pressedKeys: [],
+      lockedModMask: null, snapshot: null,
+    });
     await get().refreshSnapshot();
     await get().refreshIssues();
   },
@@ -311,14 +336,20 @@ export const useEditor = create<EditorState>((set, get) => ({
     const docs = get().docs;
     if (get().activeDocId === id) {
       if (docs.length) await get().setActiveDoc(docs[0].id);
-      else set({ activeDocId: null, snapshot: null, issues: [], selectedCode: null, deadState: "none", modMask: 0 });
+      else set({
+        activeDocId: null, snapshot: null, loading: false, issues: [],
+        selectedCode: null, deadState: "none", modMask: 0, manualModMask: 0,
+        physicalModMask: 0, pressedKeys: [], lockedModMask: null,
+      });
     }
   },
 
   goHome: () =>
     set({
       activeDocId: null,
+      modMask: 0, manualModMask: 0, physicalModMask: 0, pressedKeys: [], lockedModMask: null,
       snapshot: null,
+      loading: false,
       selectedCode: null,
       issues: [],
       interactionMode: "idle",
@@ -354,8 +385,43 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   toggleMod: async (bit) => {
-    set({ modMask: get().modMask ^ bit });
-    await get().refreshSnapshot();
+    const { manualModMask, physicalModMask, lockedModMask, modMask } = get();
+    if (lockedModMask !== null) return;
+    const manual = manualModMask ^ bit;
+    const mask = manual | physicalModMask;
+    set({ manualModMask: manual, modMask: mask });
+    if (mask !== modMask) await get().refreshSnapshot();
+  },
+
+  toggleLiveKeyboard: () => {
+    const enabled = !get().liveKeyboard;
+    set({ liveKeyboard: enabled });
+    try { localStorage.setItem(LIVE_KEY, String(enabled)); } catch { /* optional storage */ }
+    if (!enabled) void get().updatePhysicalKeys([], 0);
+  },
+
+  updatePhysicalKeys: async (keys, physicalModMask) => {
+    const { manualModMask, lockedModMask, modMask, pressedKeys } = get();
+    const mask = lockedModMask ?? (manualModMask | physicalModMask);
+    const sameKeys = keys.length === pressedKeys.length && keys.every((key, i) => key === pressedKeys[i]);
+    if (sameKeys && physicalModMask === get().physicalModMask && mask === modMask) return;
+    set({ pressedKeys: keys, physicalModMask, modMask: mask });
+    if (mask !== modMask) await get().refreshSnapshot();
+  },
+
+  lockPreview: () => {
+    // Never edit stale legends while a layer change is being resolved.
+    if (get().loading || !get().snapshot || get().activeDocId === null) return false;
+    set({ lockedModMask: get().modMask });
+    return true;
+  },
+
+  unlockPreview: async () => {
+    if (get().lockedModMask === null) return;
+    const mask = get().manualModMask | get().physicalModMask;
+    const changed = mask !== get().modMask;
+    set({ lockedModMask: null, modMask: mask });
+    if (changed) await get().refreshSnapshot();
   },
 
   setDeadState: async (s) => {
@@ -372,20 +438,27 @@ export const useEditor = create<EditorState>((set, get) => ({
   toggleQuickEntry: () => set({ quickEntry: !get().quickEntry }),
 
   refreshSnapshot: async () => {
+    const request = ++snapshotRequest;
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
+    const current = () => request === snapshotRequest &&
+      get().activeDocId === activeDocId && get().kbIndex === kbIndex &&
+      get().kbType === kbType && get().modMask === modMask && get().deadState === deadState;
     if (activeDocId == null) {
-      set({ snapshot: null });
+      set({ snapshot: null, loading: false });
       return;
     }
     set({ loading: true });
     try {
       const snap = await ipc.getSnapshot(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState);
-      set({ snapshot: snap });
+      if (current()) set({ snapshot: snap });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      toast.error(`Render: ${msg}`);
+      if (current()) {
+        set({ snapshot: null });
+        const msg = e instanceof Error ? e.message : String(e);
+        toast.error(`Render: ${msg}`);
+      }
     } finally {
-      set({ loading: false });
+      if (current()) set({ loading: false });
     }
   },
 
@@ -402,7 +475,7 @@ export const useEditor = create<EditorState>((set, get) => ({
       ipc.setKeyOutput(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code, output),
     );
     if (!snap) return;
-    set({ snapshot: snap });
+    await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
   },
@@ -410,8 +483,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   clearKey: async (code) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    const snap = await ipc.clearKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
-    set({ snapshot: snap });
+    await ipc.clearKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
+    await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
   },
@@ -419,8 +492,9 @@ export const useEditor = create<EditorState>((set, get) => ({
   makeKeyDead: async (code, state, terminator) => {
     const { activeDocId, kbIndex, kbType, modMask } = get();
     if (activeDocId == null) return;
-    const snap = await ipc.makeKeyDead(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, code, state, terminator);
-    set({ snapshot: snap, deadState: "none" });
+    await ipc.makeKeyDead(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, code, state, terminator);
+    if (get().activeDocId === activeDocId) set({ deadState: "none" });
+    await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
   },
@@ -428,8 +502,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   unlinkKey: async (code) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    const snap = await ipc.unlinkKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
-    set({ snapshot: snap });
+    await ipc.unlinkKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
+    await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
   },
@@ -437,8 +511,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   relinkKey: async (code) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    const snap = await ipc.relinkKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
-    set({ snapshot: snap });
+    await ipc.relinkKey(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, code);
+    await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
   },
@@ -486,8 +560,9 @@ export const useEditor = create<EditorState>((set, get) => ({
   swapKeys: async (a, b) => {
     const { activeDocId, kbIndex, kbType, modMask, deadState } = get();
     if (activeDocId == null) return;
-    const snap = await ipc.swapKeys(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, a, b);
-    set({ snapshot: snap, interactionMode: "idle", swapFirst: null });
+    await ipc.swapKeys(activeDocId, kbIndex, TYPE_CODE[kbType], modMask, deadState, a, b);
+    set({ interactionMode: "idle", swapFirst: null });
+    await get().refreshSnapshot();
     await get().refreshDocs();
     await get().refreshIssues();
   },

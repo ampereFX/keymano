@@ -1,4 +1,6 @@
 {
+  "live.label": "实体键盘",
+  "live.hint": "高亮按下的按键并跟随修饰键；快速输入时暂停。",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

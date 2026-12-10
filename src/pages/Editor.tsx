@@ -6,6 +6,7 @@ import { Link2Off, Link2, ArrowLeftRight, Pencil, Search, Image, FileText } from
 import { toast } from "sonner";
 
 import { Badge, Button, Chip, Input, Segmented } from "@/components/ui";
+import { usePhysicalKeyboard } from "@/features/keyboard/usePhysicalKeyboard";
 import { Keyboard } from "@/features/keyboard/Keyboard";
 import { KeyContextMenu } from "@/features/keyboard/KeyContextMenu";
 import { exportKeyboardPng } from "@/features/keyboard/exportImage";
@@ -17,21 +18,24 @@ function ModifierBar() {
   const { t } = useTranslation("editor");
   const modMask = useEditor((s) => s.modMask);
   const toggleMod = useEditor((s) => s.toggleMod);
+  const liveKeyboard = useEditor((s) => s.liveKeyboard);
+  const toggleLiveKeyboard = useEditor((s) => s.toggleLiveKeyboard);
   const snapshot = useEditor((s) => s.snapshot);
-  const chips: Array<[string, number]> = [
-    [t("modifier.shift"), Mod.ShiftL],
-    [t("modifier.option"), Mod.OptionL],
-    [t("modifier.control"), Mod.ControlL],
+  const chips: Array<[string, number, number?]> = [
+    [t("modifier.shift"), Mod.ShiftL, Mod.ShiftL | Mod.ShiftR],
+    [t("modifier.option"), Mod.OptionL, Mod.OptionL | Mod.OptionR],
+    [t("modifier.control"), Mod.ControlL, Mod.ControlL | Mod.ControlR],
     [t("modifier.command"), Mod.Command],
     [t("modifier.caps"), Mod.Caps],
   ];
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {chips.map(([label, bit]) => (
-        <Chip key={label} active={(modMask & bit) !== 0} onClick={() => toggleMod(bit)}>
+      {chips.map(([label, bit, displayMask = bit]) => (
+        <Chip key={label} active={(modMask & displayMask) !== 0} onClick={() => toggleMod(bit)}>
           {label}
         </Chip>
       ))}
+      <Chip active={liveKeyboard} onClick={toggleLiveKeyboard} title={t("live.hint")}>{t("live.label")}</Chip>
       {snapshot && (
         <Badge tone={snapshot.mask_covered ? "neutral" : "warning"} className="ml-1">
           map {snapshot.modifier_index}
@@ -164,6 +168,7 @@ function Inspector({ onEdit }: { onEdit: (code: number) => void }) {
   const selectedCode = useEditor((s) => s.selectedCode);
   const snapshot = useEditor((s) => s.snapshot);
   const deadState = useEditor((s) => s.deadState);
+  const loading = useEditor((s) => s.loading);
   const view = snapshot?.keys.find((k) => k.code === selectedCode);
 
   if (selectedCode == null || !view) {
@@ -192,7 +197,7 @@ function Inspector({ onEdit }: { onEdit: (code: number) => void }) {
         className="mt-3 w-full"
         variant="accent"
         size="sm"
-        disabled={editLocked}
+        disabled={editLocked || loading}
         title={editLocked ? t("inspector.editLockedHint") : undefined}
         onClick={() => onEdit(view.code)}
       >
@@ -217,6 +222,21 @@ export function EditorPage() {
   const exportReferenceSheet = useEditor((s) => s.exportReferenceSheet);
   const [editing, setEditing] = React.useState<number | null>(null);
   const [ctxMenu, setCtxMenu] = React.useState<{ code: number; x: number; y: number } | null>(null);
+  usePhysicalKeyboard();
+  const openEdit = (code: number) => {
+    if (useEditor.getState().lockPreview()) setEditing(code);
+  };
+  const closeEdit = React.useCallback(() => {
+    setEditing(null);
+    const store = useEditor.getState();
+    if (store.interactionMode === "createDeadKey") store.setMode("idle");
+  }, []);
+  const closeContext = React.useCallback(() => setCtxMenu(null), []);
+  React.useEffect(() => {
+    if (editing === null && ctxMenu === null) void useEditor.getState().unlockPreview();
+  }, [editing, ctxMenu]);
+  React.useEffect(() => () => { void useEditor.getState().unlockPreview(); }, []);
+
 
   return (
     <div className="flex h-full flex-col gap-4 lg:flex-row">
@@ -295,25 +315,25 @@ export function EditorPage() {
 
         <div className="min-h-0 flex-1" data-tour="tour-keyboard">
           <Keyboard
-            onEditKey={(c) => setEditing(c)}
-            onContextKey={(code, x, y) => setCtxMenu({ code, x, y })}
+            onEditKey={openEdit}
+            onContextKey={(code, x, y) => { if (useEditor.getState().lockPreview()) setCtxMenu({ code, x, y }); }}
           />
         </div>
       </div>
 
       <aside data-tour="tour-inspector" className="w-full shrink-0 rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 lg:w-72">
         <h3 className="font-display mb-3 text-base font-semibold">{te("inspector.title")}</h3>
-        <Inspector onEdit={(c) => setEditing(c)} />
+        <Inspector onEdit={openEdit} />
       </aside>
 
-      {editing != null && <KeyEditor key={editing} code={editing} onClose={() => setEditing(null)} />}
+      {editing != null && <KeyEditor key={editing} code={editing} onClose={closeEdit} />}
       {ctxMenu && (
         <KeyContextMenu
           code={ctxMenu.code}
           x={ctxMenu.x}
           y={ctxMenu.y}
-          onEdit={(c) => setEditing(c)}
-          onClose={() => setCtxMenu(null)}
+          onEdit={openEdit}
+          onClose={closeContext}
         />
       )}
     </div>

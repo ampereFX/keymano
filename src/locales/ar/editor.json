@@ -1,4 +1,6 @@
 {
+  "live.label": "لوحة المفاتيح الفعلية",
+  "live.hint": "تمييز المفاتيح المضغوطة ومتابعة مفاتيح التعديل؛ متوقف مؤقتًا أثناء الإدخال السريع.",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

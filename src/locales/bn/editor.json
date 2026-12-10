@@ -1,4 +1,6 @@
 {
+  "live.label": "ফিজিক্যাল কিবোর্ড",
+  "live.hint": "চাপা কী হাইলাইট করুন ও মডিফায়ার অনুসরণ করুন; দ্রুত ইনপুটে বিরতি থাকে।",
   "modifier.shift": "Shift",
   "modifier.option": "Option",
   "modifier.control": "Control",

@@ -11,6 +11,7 @@ interface Props {
   view?: KeyView;
   unit: number;
   selected: boolean;
+  physicallyPressed?: boolean;
   dragTarget: boolean;
   onSelect: () => void;
   onEdit: () => void;
@@ -45,6 +46,7 @@ export const KeyCap = React.memo(function KeyCap({
   view,
   unit,
   selected,
+  physicallyPressed = false,
   dragTarget,
   onSelect,
   onEdit,
@@ -83,8 +85,9 @@ export const KeyCap = React.memo(function KeyCap({
   else if (kind === "special") grad = "url(#kc-special)";
   if (selected || dragTarget) grad = "url(#kc-active)";
 
-  const stroke = selected ? "var(--accent)" : "var(--key-stroke)";
-  const strokeW = selected ? 2.5 : 1;
+  if (physicallyPressed) grad = "var(--accent)";
+  const stroke = selected || physicallyPressed ? "var(--accent)" : "var(--key-stroke)";
+  const strokeW = physicallyPressed ? 3.5 : selected ? 2.5 : 1;
   const isDead = view?.is_dead ?? false;
   // Only surface inheritance on editable ordinary keys (special keys inherit
   // wholesale in modifier layers and would be noisy).
@@ -104,6 +107,7 @@ export const KeyCap = React.memo(function KeyCap({
       aria-label={`key ${geo.code}: ${main || (chip ?? "empty")}`}
       tabIndex={-1}
       data-keycap={editable ? "1" : undefined}
+      data-physical-pressed={physicallyPressed ? "true" : undefined}
       onClick={handleClick}
       onDoubleClick={handleDouble}
       onContextMenu={onContext}
@@ -171,7 +175,7 @@ export const KeyCap = React.memo(function KeyCap({
           fontFamily="var(--key-font, inherit)"
           fontSize={fontSize}
           fontWeight={kind === "ordinary" ? 600 : 500}
-          fill={faint ? "var(--text-muted)" : "var(--key-text)"}
+          fill={physicallyPressed ? "var(--panel)" : faint ? "var(--text-muted)" : "var(--key-text)"}
           style={{ pointerEvents: "none" }}
         >
           {main}

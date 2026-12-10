@@ -1,4 +1,6 @@
 {
+  "live.label": "Physische Tastatur",
+  "live.hint": "Gedrückte Tasten und Modifier-Ebenen live anzeigen; in Quick Entry pausiert.",
   "modifier.shift": "Umschalt",
   "modifier.option": "Wahl",
   "modifier.control": "Steuerung",
