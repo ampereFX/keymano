@@ -187,7 +187,7 @@ fn write_when(s: &mut String, w: &When, opts: &EncodeOpts, indent: usize) {
     s.push_str("/>\n");
 }
 
-/// Escape a plain attribute value (ids, names, refs) — the five XML entities.
+/// Escape XML delimiters and characters that require numeric references.
 fn attr_escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for ch in s.chars() {
@@ -197,6 +197,9 @@ fn attr_escape(s: &str) -> String {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&apos;"),
+            _ if ch.is_control() || ch as u32 > 0xFFFF => {
+                out.push_str(&format!("&#x{:04X};", ch as u32));
+            }
             _ => out.push(ch),
         }
     }
@@ -285,6 +288,27 @@ mod tests {
         let mut a = kb.clone();
         a.update_maxout();
         assert_eq!(a, kb2);
+    }
+
+    #[test]
+    fn supplementary_characters_and_control_action_ids_use_numeric_references() {
+        let xml = r#"<keyboard group="126" id="-1" name="😀">
+  <keyMapSet id="ANSI"><keyMap index="0">
+    <key code="126" action="&#x001E;"/>
+  </keyMap></keyMapSet>
+  <actions>
+    <action id="&#x001E;"><when state="none" output="𝝰"/></action>
+  </actions>
+</keyboard>"#;
+        let mut kb = parse_keylayout(xml).unwrap();
+        kb.update_maxout();
+
+        let out = serialize_keylayout(&kb, &EncodeOpts::default());
+        assert!(out.contains(r#"name="&#x1F600;""#));
+        assert!(out.contains(r#"action="&#x001E;""#));
+        assert!(out.contains(r#"<action id="&#x001E;">"#));
+        assert!(out.contains(r#"output="&#x1D770;""#));
+        assert_eq!(kb, parse_keylayout(&out).unwrap());
     }
 
     #[test]

@@ -2,14 +2,15 @@
 //!
 //! Output may contain literal chars OR numeric character references
 //! (`&#DDDD;` decimal, `&#xHHHH;` hex). We always encode XML-reserved chars,
-//! C0 controls, DEL, and C1; optionally encode all non-ASCII.
+//! C0 controls, DEL, C1, and supplementary-plane characters. Optionally encode
+//! all non-ASCII.
 
 use crate::error::{CoreError, Result};
 
 /// Options controlling how output strings are encoded to XML.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct EncodeOpts {
-    /// Encode every non-ASCII (> 0x7F) char as a numeric reference.
+    /// Also encode non-ASCII characters that do not require numeric references.
     pub code_non_ascii: bool,
 }
 
@@ -38,6 +39,7 @@ fn must_encode(cp: u32) -> bool {
         || cp <= 0x1F            // C0 controls
         || cp == 0x7F            // DEL
         || (0x80..=0x9F).contains(&cp) // C1
+        || cp > 0xFFFF // macOS's keyboard layout compiler rejects literal supplementary characters
 }
 
 /// Encode a string into an XML-attribute-safe form using numeric refs as needed.
@@ -156,6 +158,7 @@ mod tests {
         assert_eq!(encode_output("\t", &opts), "&#x0009;");
         // non-ascii kept literal when option off
         assert_eq!(encode_output("á", &opts), "á");
+        assert_eq!(encode_output("😀", &opts), "&#x1F600;");
     }
 
     #[test]
